@@ -36,6 +36,10 @@ remarks:
 
 inline jint impl_jniRexxHaltInterpreterInstance (JNIEnv *env, jobject jobj, jstring j_rii_ID)
 
+    2026-11-17, rgf: - crash reported in an email by Moritz Hoffmann, fixing it in BsfLoadJava
+                       by the suggest fix (increase numArgs by 2 instead of 1), so now reads:
+                       options=(JavaVMOption *) malloc( sizeof( JavaVMOption ) * (numArgs+2) );
+
     2024-05-10, rgf: - on Apple fall back to LD_LBRARY_PATH, if no DYLD_LIBRARY_PATH present,
                        then on all Unixes if no LD_LIBRARY_PATH present fall back to
                        PREPEND_LIBRARY_PATH (set by BSF4ooRexx850 scripts)
@@ -5756,7 +5760,7 @@ RexxRoutine1(CSTRING, BsfLoadJava, ARGLIST, argArray)    // 20090505, ---rgf, on
     int m=0;
     size_t numArgs=context->ArraySize(argArray);    // if arguments supplied, honor them
     // reserve enough space (make sure one entry is available for defining java.lang.classpath)
-    options=(JavaVMOption *) malloc( sizeof( JavaVMOption ) * (numArgs+1) );
+    options=(JavaVMOption *) malloc( sizeof( JavaVMOption ) * (numArgs+2) );
     logical_t bCPdefined=false;  // is a classpath defined in the arguments? If so, use it otherwise use CLASSPATH value, if defined
     CSTRING needle="-Djava.class.path=";    // CLASSPATH needle to look for in the Rexx arguments; if
                                             // supplied overrides any CLASSPATH set in the environment
