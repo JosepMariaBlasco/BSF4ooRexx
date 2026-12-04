@@ -23,7 +23,10 @@ ooRexx r13514 (15/11/2026: CATCH clauses, RFE #31, and about forty fixes)
 with test/trunk r13515, and on ooRexx r13532 (17/11/2026: FINALLY, RFE #31;
 BEEP, DIRECTORY and FILESPEC built in, RFE #890) with test/trunk r13533,
 and on ooRexx r13704 (29/11/2026: THROW, RFE #31; the Rexx Parser in
-ooRexx, RFE #878; RFE #892; fixes up to #2194) with test/trunk r13682.
+ooRexx, RFE #878; RFE #892; fixes up to #2194) with test/trunk r13682,
+and on ooRexx r13807 (4/12/2026: bug #2203, ooRexx's own errors no longer
+use the user-defined .900 subcodes; ooSockets in ooRexx, RFE #889; fixes
+up to #2202) with test/trunk r13810.
 Runner: [`scripts/run-tests.sh`](../scripts/run-tests.sh).*
 
 ## Summary
@@ -79,7 +82,8 @@ whatever that charset is.
   the current framework from ooRexx's SVN (`test/trunk`: `testOORexx.rex`,
   `worker.rex`, `ooTest.frm`, `framework/*.cls`) at the same revision as
   the interpreter, except since 25/10/2026, when the family pins it apart:
-  test/trunk r13682 with the interpreter at r13704 (r13533 with r13532,
+  test/trunk r13810 with the interpreter at r13807 (r13682 with r13704,
+  r13533 with r13532,
   r13515 with r13514,
   r13380 with r13379,
   r13359 with r13358,
