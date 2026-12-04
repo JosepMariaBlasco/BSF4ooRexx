@@ -60,6 +60,23 @@ DEPS_LIST=(
   "org/mozilla/rhino/1.7.15/rhino-1.7.15.jar"                  # BSF JavaScript engine
 )
 
+# fetch URL FILE: download, trying up to FETCH_TRIES times (default 6), with a
+# growing pause in between. Maven Central throttles: it has answered 429, and
+# 404 with a retry-after header, to requests for files that are there, so
+# every failure is retried (curl's own --retry does not retry a 404).
+fetch() {
+  local url="$1" out="$2" tries="${FETCH_TRIES:-6}" n=1
+  until curl -fsSL -o "$out" "$url"; do
+    if [ "$n" -ge "$tries" ]; then
+      echo "   cannot fetch $url ($n attempts)" >&2
+      return 1
+    fi
+    echo "   $(basename "$url"): attempt $n failed, trying again in $((n * 5)) s" >&2
+    sleep $((n * 5))
+    n=$((n + 1))
+  done
+}
+
 fetch_deps() {
   log "dependencies (Maven Central) -> $DEPS"
   mkdir -p "$DEPS"
@@ -67,8 +84,10 @@ fetch_deps() {
   for p in "${DEPS_LIST[@]}"; do
     f="$DEPS/$(basename "$p")"
     if [ ! -s "$f" ]; then
-      curl -fsSL -o "$f.tmp" "$MAVEN/$p"
-      echo "$(curl -fsSL "$MAVEN/$p.sha1" | cut -c1-40)  $f.tmp" | sha1sum -c --quiet -
+      fetch "$MAVEN/$p" "$f.tmp"
+      fetch "$MAVEN/$p.sha1" "$f.sha1.tmp"
+      echo "$(cut -c1-40 "$f.sha1.tmp")  $f.tmp" | sha1sum -c --quiet -
+      rm -f "$f.sha1.tmp"
       mv "$f.tmp" "$f"
     fi
     echo "   $(basename "$f")"
