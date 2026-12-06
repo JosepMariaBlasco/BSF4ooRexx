@@ -27,6 +27,10 @@ ooRexx, RFE #878; RFE #892; fixes up to #2194) with test/trunk r13682,
 and on ooRexx r13807 (4/12/2026: bug #2203, ooRexx's own errors no longer
 use the user-defined .900 subcodes; ooSockets in ooRexx, RFE #889; fixes
 up to #2202) with test/trunk r13810.
+Since 6/12/2026 no revision of ooRexx is pinned: the CI and the sessions
+build ooRexx's trunk from SVN, the newest revision each time, and take the
+test framework from the newest test/trunk. That day: main/trunk r13837,
+test/trunk r13838, the same numbers.
 Runner: [`scripts/run-tests.sh`](../scripts/run-tests.sh).*
 
 ## Summary
@@ -81,7 +85,9 @@ whatever that charset is.
   bundled copy was dropped from the path in 2017. The runner therefore uses
   the current framework from ooRexx's SVN (`test/trunk`: `testOORexx.rex`,
   `worker.rex`, `ooTest.frm`, `framework/*.cls`) at the same revision as
-  the interpreter, except since 25/10/2026, when the family pins it apart:
+  the interpreter; from 25/10/2026 to 4/12/2026 the family pinned it apart;
+  since 6/12/2026 it is the newest revision of test/trunk, like the
+  interpreter (`OOTEST_REV` to choose one). The pins were:
   test/trunk r13810 with the interpreter at r13807 (r13682 with r13704,
   r13533 with r13532,
   r13515 with r13514,
@@ -205,7 +211,7 @@ every push, on Java 21 and on Java 8 (with `LANG=C.UTF-8`), Linux only.
 Locally:
 
 ```sh
-scripts/setup-oorexx.sh deb                        # ooRexx at the CI's revision
+scripts/setup-oorexx.sh                            # ooRexx's trunk, built from SVN, in /usr/local
 scripts/build.sh                                   # needs ooRexx 5.x and a JDK
 scripts/run-tests.sh                               # Xvfb if available
 scripts/run-tests.sh --display none
