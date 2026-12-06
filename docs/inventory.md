@@ -9,7 +9,8 @@ it. The item-by-item tables are generated:
 was found on the way.*
 
 Source: `main`, i.e. SVN `branches/850` r1131 (3/11/2026; r1125, 17/01/2026,
-until 15/11/2026). The test
+until 15/11/2026). The tables are regenerated on r1133 (6/12/2026: r1132
+moves the line numbers of `BSF4ooRexx.cc` by four; nothing else changes). The test
 results referred to are in [`test-baseline.md`](test-baseline.md).
 
 ## 1. The layers
