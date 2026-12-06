@@ -93,8 +93,12 @@ passed).
   some minutes late, and once in a while a night is skipped. The next run
   brings everything that is pending, however many revisions.
 - GitHub disables the scheduled jobs of a public repository after 60 days
-  without any activity in it. It sends an email first; the job is enabled
-  again from its page in *Actions*.
+  without any activity in it (a commit by Rony that the job merges is
+  activity). So that it does not happen in a quiet period, every run of the
+  job enables its own workflow again through GitHub's API, which starts the
+  60 days anew. Should it be disabled all the same, it is enabled again
+  from its page in *Actions*; GitHub's warning email does not always
+  arrive.
 - A push made by a workflow does not start other workflows, which is why
   this one starts the CI itself.
 - Only `branches/850` is followed. The other SVN branches and the tags were
