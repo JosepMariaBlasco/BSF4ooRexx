@@ -52,6 +52,14 @@ jobs:
           sudo apt-get install -y -q subversion libncurses-dev > /dev/null
           scripts/setup-oorexx.sh "$HOME/oorexx"
 
+      # Maven Central throttles the runners (429 for minutes on end); the
+      # two jars never change unless scripts/build.sh does.
+      - name: Dependencies from Maven Central (cached)
+        uses: actions/cache@v5
+        with:
+          path: build/deps/*.jar
+          key: maven-deps-${{ hashFiles('scripts/build.sh') }}
+
       - name: Build
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
