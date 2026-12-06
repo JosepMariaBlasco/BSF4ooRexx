@@ -81,7 +81,11 @@ ends with status 0 (merged, or nothing new), 3 (a conflict) or 4 (a check
 failed); in the last two cases it leaves the branch as it was.
 
 To start the nightly job without waiting for the night: *Actions*, *SVN
-sync*, *Run workflow*.
+sync*, *Run workflow*. The form has a field for the branch, `main` by
+default. It is there to rehearse the job on a throwaway branch, as was done
+before enabling it (6/12/2026: a branch cut before r1132 got r1132 and r1133
+with the same commits as `main`, the tables were regenerated, and the CI
+passed).
 
 ## Good to know
 
