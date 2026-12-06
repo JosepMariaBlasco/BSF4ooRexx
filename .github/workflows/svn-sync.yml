@@ -1,0 +1,145 @@
+# Every night: bring the new commits of BSF4ooRexx's Subversion repository
+# on SourceForge (branches/850) into main. docs/svn-sync.md explains it.
+#
+# SourceForge's SVN is the reference; this repository follows it. The work
+# is done by scripts/svn-sync.sh, which can also be run by hand:
+#
+#   - nothing new in SVN: the job does nothing;
+#   - new revisions: they are fetched with git svn (each one a commit with
+#     its author, date, message and git-svn-id line), checked against
+#     "svn export" and MERGED into main: nothing is rebased or replayed;
+#   - a conflict with a commit of this repository, or a check that fails:
+#     nothing is pushed, and an issue is opened. The job never resolves a
+#     conflict by itself.
+#
+# After a merge, docs/inventory-tables.md is regenerated (it has line
+# numbers of the SVN sources), the result is pushed, and the CI is started
+# on it (a push made by a workflow does not start it by itself).
+#
+# The branch "additions" is not touched: it is merged by hand.
+name: SVN sync
+
+on:
+  schedule:
+    - cron: "23 3 * * *"        # 03:23 UTC, every day
+  workflow_dispatch:
+
+permissions:
+  contents: write               # push the merge to main
+  issues: write                 # open an issue when it cannot
+  actions: write                # start the CI on the pushed commit
+
+concurrency:
+  group: svn-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: SVN branches/850 -> main
+    # Not in forks: they would push to their own main every night.
+    if: github.repository == 'JosepMariaBlasco/BSF4ooRexx'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0          # the whole history: git svn reads it
+
+      - name: git-svn and subversion
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q git-svn subversion > /dev/null
+
+      - name: Fetch the new SVN revisions and merge them
+        id: sync
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/svn-sync.sh
+
+      # ---- only when something was merged --------------------------------
+      - name: JDK 21 (for the inventory tables)
+        if: steps.sync.outputs.new == 'yes'
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Dependencies from Maven Central (cached)
+        if: steps.sync.outputs.new == 'yes'
+        uses: actions/cache@v5
+        with:
+          path: build/deps/*.jar
+          key: maven-deps-${{ hashFiles('scripts/build.sh') }}
+
+      # docs/inventory-tables.md has line numbers of BSF4ooRexx.cc and of the
+      # Java sources: the CI fails if it is not up to date. If it cannot be
+      # regenerated (the new sources do not compile, say), the merge is
+      # pushed all the same and the issue says so.
+      - name: Regenerate docs/inventory-tables.md
+        id: inventory
+        if: steps.sync.outputs.new == 'yes'
+        continue-on-error: true
+        run: |
+          sudo apt-get install -y -q poppler-utils > /dev/null
+          scripts/build.sh java
+          python3 scripts/inventory.py
+          if ! git diff --quiet -- docs/inventory-tables.md; then
+            git commit -q -m "Docs: inventory tables regenerated after SVN ${{ steps.sync.outputs.range }}" \
+                       -m "By .github/workflows/svn-sync.yml (scripts/inventory.py)." -- docs/inventory-tables.md
+            echo "docs/inventory-tables.md regenerated: $(git rev-parse --short HEAD)"
+          else
+            echo "docs/inventory-tables.md did not change"
+          fi
+
+      - name: Push to main
+        if: steps.sync.outputs.new == 'yes'
+        run: |
+          git checkout -q -- . 2> /dev/null || true     # leftovers of a failed inventory step
+          git push origin HEAD:main
+
+      - name: Start the CI on the pushed commit
+        if: steps.sync.outputs.new == 'yes'
+        run: gh workflow run ci.yml --ref main
+
+      # ---- always ---------------------------------------------------------
+      - name: Summary
+        if: always()
+        run: |
+          for f in build/svn-sync/summary.md build/svn-sync/report.md; do
+            if [ -f "$f" ]; then cat "$f" >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+
+      - name: Open an issue if the sync needs a hand
+        if: failure() || steps.inventory.outcome == 'failure'
+        run: |
+          title="SVN sync needs a hand"
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          {
+            if [ -f build/svn-sync/report.md ]; then
+              cat build/svn-sync/report.md
+            elif [ "${{ steps.inventory.outcome }}" = failure ]; then
+              echo "### SVN ${{ steps.sync.outputs.range }} is merged and pushed, but docs/inventory-tables.md could not be regenerated"
+              echo
+              echo "\`scripts/build.sh java\` or \`scripts/inventory.py\` failed on the new sources. The CI"
+              echo "will fail on \"Inventory tables up to date\" until the tables are regenerated by hand."
+            else
+              echo "### The nightly SVN sync failed"
+              echo
+              echo "It stopped before or after the merge for another reason than a conflict"
+              echo "(SourceForge not answering, a push that was refused...). The log says which."
+              echo "If it was SourceForge, the next night's run will do the work."
+            fi
+            echo
+            echo "Run: $run_url"
+            echo
+            echo "*Opened by \`.github/workflows/svn-sync.yml\`. How the sync works and what to do: \`docs/svn-sync.md\`.*"
+          } > issue.md
+          number="$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file issue.md
+          else
+            gh issue create --title "$title" --body-file issue.md
+          fi
