@@ -47,10 +47,16 @@ jobs:
           ref: main
           fetch-depth: 0          # the whole history: git svn reads it
 
+      # The runner's git comes from the git-core PPA and is newer than
+      # Ubuntu's: Ubuntu's own git-svn cannot be installed next to it
+      # ("held broken packages"), the PPA's can.
       - name: git-svn and subversion
         run: |
+          sudo add-apt-repository -y ppa:git-core/ppa > /dev/null
           sudo apt-get update -q > /dev/null
-          sudo apt-get install -y -q git-svn subversion > /dev/null
+          sudo apt-get install -y -q git-svn subversion > /dev/null \
+            || { sudo apt-get install -y git-svn subversion; exit 1; }
+          git --version; git svn --version
 
       - name: Fetch the new SVN revisions and merge them
         id: sync
