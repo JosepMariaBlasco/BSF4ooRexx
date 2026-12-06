@@ -117,6 +117,15 @@ jobs:
         run: gh workflow run ci.yml --ref "$BRANCH"
 
       # ---- always ---------------------------------------------------------
+      # GitHub disables the scheduled jobs of a public repository after 60
+      # days without activity in it. Enabling the workflow again through the
+      # API, which it may do for itself, starts those 60 days anew (what the
+      # "keepalive" actions do, without dummy commits).
+      - name: Keep the schedule alive
+        if: always()
+        continue-on-error: true
+        run: gh workflow enable svn-sync.yml
+
       - name: Summary
         if: always()
         run: |
