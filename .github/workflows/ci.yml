@@ -1,17 +1,24 @@
-# Build BSF4ooRexx 850 on Linux and run its 67 ooRexxUnit test groups,
+# Build BSF4ooRexx 850 on Linux and run its ooRexxUnit test groups,
 # on Java 21 and on Java 8 (the jar is compiled with javac --release 8).
 # Windows and macOS: not yet (the build scripts are Linux-only for now).
+#
+# ooRexx is its trunk, built from SVN by scripts/setup-oorexx.sh, as in a
+# session: the newest revision when the job starts. Nothing is pinned. The
+# revision is in the job's summary and in the log of the "ooRexx" step. To
+# run on one given revision of ooRexx, start the workflow by hand and give it.
 name: CI
 
 on:
   push:
   pull_request:
   workflow_dispatch:
-
-env:
-  # ooRexx: SourceForge's portable build of this trunk revision; sessions
-  # read the same value (scripts/setup-oorexx.sh).
-  OOREXX_REV: "13807"
+    inputs:
+      oorexx_rev:
+        description: "ooRexx main/trunk revision (empty: the newest)"
+        required: false
+      ootest_rev:
+        description: "ooRexx test/trunk revision, for the test framework (empty: the newest)"
+        required: false
 
 jobs:
   linux:
@@ -37,8 +44,21 @@ jobs:
             8
             21
 
-      - name: ooRexx r${{ env.OOREXX_REV }}
-        run: scripts/setup-oorexx.sh portable "$HOME/oorexx"
+      - name: ooRexx (trunk, from SVN)
+        env:
+          OOREXX_REV: ${{ inputs.oorexx_rev }}
+        run: |
+          sudo apt-get update -q > /dev/null
+          sudo apt-get install -y -q subversion libncurses-dev > /dev/null
+          scripts/setup-oorexx.sh "$HOME/oorexx"
+
+      # Maven Central throttles the runners (429 for minutes on end); the
+      # two jars never change unless scripts/build.sh does.
+      - name: Dependencies from Maven Central (cached)
+        uses: actions/cache@v5
+        with:
+          path: build/deps/*.jar
+          key: maven-deps-${{ hashFiles('scripts/build.sh') }}
 
       - name: Build
         run: |
@@ -49,6 +69,7 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           if [ "${{ matrix.java }}" = 8 ]; then export TEST_JAVA_HOME="$JAVA_HOME_8_X64"; fi
+          if [ -n "${{ inputs.ootest_rev }}" ]; then export OOTEST_REV="${{ inputs.ootest_rev }}"; fi
           scripts/run-tests.sh --display none --legacy-lib-name
 
       - name: Inventory tables up to date

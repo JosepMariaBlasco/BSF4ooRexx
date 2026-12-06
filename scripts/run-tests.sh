@@ -12,7 +12,8 @@
 #                   not forced), to see which groups need one
 #   --framework svn      the ooRexx test framework (testOORexx.rex, ooTest.frm,
 #                   worker.rex, framework/*.cls) from ooRexx's SVN at revision
-#                   $OOTEST_REV (default 13810, the family's pin for test/trunk);
+#                   $OOTEST_REV (default: the newest revision of test/trunk,
+#                   nothing is pinned; a number, to use that revision);
 #                   the default. The tests use assertions (assertSameList, ...)
 #                   that the bundled copy lacks.
 #   --framework bundled  testUnits/ooRexxUnit/ (an old copy, ooTest 4.0.0)
@@ -51,7 +52,7 @@ PATTERN='.'
 TIMEOUT="${TEST_TIMEOUT:-180}"
 FRAMEWORK=svn
 LEGACY=0
-OOTEST_REV="${OOTEST_REV:-13810}"
+OOTEST_REV="${OOTEST_REV:-HEAD}"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -100,14 +101,27 @@ TU="$T/tu"
 export CLASSPATH="$CLASSPATH:$TU/bsf4rexx:."
 
 if [ "$FRAMEWORK" = svn ]; then
+  svn_root="https://svn.code.sf.net/p/oorexx/code-0"
+  if [ "$OOTEST_REV" = HEAD ]; then
+    # The newest revision of test/trunk, asked over WebDAV (no svn needed).
+    # If SourceForge does not answer, a framework fetched before will do.
+    OOTEST_REV="$(curl -fsS --retry 3 -X PROPFIND -H 'Depth: 0' "$svn_root/test/trunk" \
+                  | sed -n 's/.*version-name>\([0-9][0-9]*\)<.*/\1/p' | head -1 || true)"
+    if [ -z "$OOTEST_REV" ]; then
+      OOTEST_REV="$(ls -d "$OUT"/deps/ootest-r* 2> /dev/null | sed 's/.*ootest-r//' | sort -n | tail -1 || true)"
+      [ -n "$OOTEST_REV" ] || { echo "cannot ask $svn_root for the revision of test/trunk"; exit 1; }
+      echo "cannot ask $svn_root for the revision of test/trunk: using r$OOTEST_REV, fetched before"
+    fi
+  fi
   FW="$OUT/deps/ootest-r$OOTEST_REV"
   if [ ! -f "$FW/framework/OOREXXUNIT.CLS" ]; then
-    mkdir -p "$FW/framework"
-    base="https://svn.code.sf.net/p/oorexx/code-0/!svn/bc/$OOTEST_REV/test/trunk"
+    mkdir -p "$FW.tmp/framework"
+    base="$svn_root/!svn/bc/$OOTEST_REV/test/trunk"
     for f in testOORexx.rex worker.rex ooTest.frm framework/OOREXXUNIT.CLS \
              framework/FileUtils.cls framework/WinUtils.cls; do
-      curl -fsSL -o "$FW/$f" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
+      curl -fsSL --retry 3 -o "$FW.tmp/$f" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
     done
+    mv "$FW.tmp" "$FW"
   fi
   export PATH="$PATH:$FW:$FW/framework"
 else
