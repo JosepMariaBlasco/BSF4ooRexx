@@ -602,87 +602,87 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 
 | Routine | Table | Defined | Only if | Wrapped by | Refcard | Tests |
 |---|---:|---:|---|---|---|---:|
-| `BSF` | 9006 | 7242 |  | `xBSF` BSF.CLS:1056 | yes | 84 |
-| `BsfAttachToTID` | 9007 | 6511 |  |  | - | 3 |
-| `BsfCreateRexxProxy` | 9008 | 6586 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 18 |
-| `BsfRexxProxy` | 9009 | 6846 |  | `xBsfRexxProxy` BSF.CLS:1058 | yes | 8 |
-| `BsfDetach` | 9010 | 6519 |  |  | - | 3 |
-| `BsfDoUnregisterRexxObject` | 9012 | 6351 |  |  | - | 0 |
-| `BsfDropFuncs` | 9014 | 6277 |  |  | yes | 0 |
-| `BsfGetRIID` | 9015 | 6529 |  |  | - | 0 |
-| `BsfGetRTC` | 9016 | 6551 |  |  | - | 0 |
-| `BsfGetTID` | 9017 | 6490 |  |  | yes | 6 |
-| `BsfInvokedBy` | 9018 | 4951 |  |  | yes | 1 |
-| `BsfJavaException` | 9019 | 7606 |  |  | yes | 0 |
-| `BsfLoadFuncs` | 9020 | 6254 |  |  | yes | 2 |
-| `BsfLoadJava` | 9021 | 5488 |  | `xBsfLoadJava` BSF.CLS:1060 | yes | 2 |
-| `BsfQueryAllFunctions` | 9022 | 6314 |  |  | yes | 1 |
-| `BsfQueryRegisteredFunctions` | 9023 | 6406 |  |  | yes | 1 |
-| `BsfShowErrorMessage` | 9024 | 6455 |  |  | yes | 11 |
-| `BsfUnloadJava` | 9025 | 6145 |  |  | yes | 0 |
-| `BsfVersion` | 9026 | 6296 |  |  | yes | 1 |
-| `BsfRawBytes` | 9027 | 6994 |  |  | yes | 5 |
-| `BsfContextVariables` | 9029 | 7899 |  |  | yes | 2 |
-| `BsfGetRegistryObjects` | 9032 | 7863 | `#if defined (CONFIG_MAKE_OREXX_REGISTRY_ACCESSIBLE)` |  | - | 0 |
-| `BsfApplyHotFixCrash` | 9036 | 6380 | `#ifdef HOT_FIX_CRASH` |  | - | 0 |
-| `BsfUninit4JavaBean` | 9039 | 8101 |  | `xBsfUninit4JavaBean` BSF.CLS:1059 | - | 0 |
-| `BsfTestPing` | 9040 | 8164 |  |  | - | 0 |
-| `BsfCommandHandler` | 9042 | 8223 |  |  | - | 5 |
+| `BSF` | 9010 | 7246 |  | `xBSF` BSF.CLS:1056 | yes | 84 |
+| `BsfAttachToTID` | 9011 | 6515 |  |  | - | 3 |
+| `BsfCreateRexxProxy` | 9012 | 6590 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 18 |
+| `BsfRexxProxy` | 9013 | 6850 |  | `xBsfRexxProxy` BSF.CLS:1058 | yes | 8 |
+| `BsfDetach` | 9014 | 6523 |  |  | - | 3 |
+| `BsfDoUnregisterRexxObject` | 9016 | 6355 |  |  | - | 0 |
+| `BsfDropFuncs` | 9018 | 6281 |  |  | yes | 0 |
+| `BsfGetRIID` | 9019 | 6533 |  |  | - | 0 |
+| `BsfGetRTC` | 9020 | 6555 |  |  | - | 0 |
+| `BsfGetTID` | 9021 | 6494 |  |  | yes | 6 |
+| `BsfInvokedBy` | 9022 | 4955 |  |  | yes | 1 |
+| `BsfJavaException` | 9023 | 7610 |  |  | yes | 0 |
+| `BsfLoadFuncs` | 9024 | 6258 |  |  | yes | 2 |
+| `BsfLoadJava` | 9025 | 5492 |  | `xBsfLoadJava` BSF.CLS:1060 | yes | 2 |
+| `BsfQueryAllFunctions` | 9026 | 6318 |  |  | yes | 1 |
+| `BsfQueryRegisteredFunctions` | 9027 | 6410 |  |  | yes | 1 |
+| `BsfShowErrorMessage` | 9028 | 6459 |  |  | yes | 11 |
+| `BsfUnloadJava` | 9029 | 6149 |  |  | yes | 0 |
+| `BsfVersion` | 9030 | 6300 |  |  | yes | 1 |
+| `BsfRawBytes` | 9031 | 6998 |  |  | yes | 5 |
+| `BsfContextVariables` | 9033 | 7903 |  |  | yes | 2 |
+| `BsfGetRegistryObjects` | 9036 | 7867 | `#if defined (CONFIG_MAKE_OREXX_REGISTRY_ACCESSIBLE)` |  | - | 0 |
+| `BsfApplyHotFixCrash` | 9040 | 6384 | `#ifdef HOT_FIX_CRASH` |  | - | 0 |
+| `BsfUninit4JavaBean` | 9043 | 8105 |  | `xBsfUninit4JavaBean` BSF.CLS:1059 | - | 0 |
+| `BsfTestPing` | 9044 | 8168 |  |  | - | 0 |
+| `BsfCommandHandler` | 9046 | 8227 |  |  | - | 5 |
 
 ### 3.2 JNI functions (called by the Java side)
 
 | Java class | Native method | `.cc` line | Java declaration |
 |---|---|---:|---|
-| RexxAndJava | `jniSetupNativeJVMPointer` | 8475 | RexxAndJava.java:1088 |
-| RexxAndJava | `jniRexxWaitForTermination` | 8531 | RexxAndJava.java:1125 |
-| RexxAndJava | `jniRexxDidRexxTerminate` | 8580 | RexxAndJava.java:1133 |
-| RexxAndJava | `jniRexxGetTID` | 8608 | RexxAndJava.java:1142 |
-| RexxAndJava | `jniRexxSetHalt` | 8640 | RexxAndJava.java:1177 |
-| RexxAndJava | `jniInitialize4Rexx` | 8695 | RexxAndJava.java:1389 |
-| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9091 | RexxAndJava.java:1188 |
-| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9573 | RexxAndJava.java:1202 |
-| RexxAndJava | `jniRexxRunProgram` | 9615 | RexxAndJava.java:1227 |
-| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10073 | RexxAndJava.java:1258 |
-| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10770 | RexxAndJava.java:1298 |
-| RexxCleanupRef | `jniRexxHaltInterpreterInstance` | 10782 | **not declared** |
-| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 10970 | RexxAndJava.java:1311 |
-| RexxCleanupRef | `jniRexxTerminateInterpreterInstance` | 10982 | RexxCleanupRef.java:421 |
-| RexxAndJava | `jniUnregisterRexxObject` | 11099 | RexxAndJava.java:1285 |
-| RexxCleanupRef | `jniUnregisterRexxObject` | 11112 | RexxCleanupRef.java:432 |
-| RexxAndJava | `jniRaiseCondition` | 12831 | RexxAndJava.java:1320 |
-| RexxAndJava | `jniRaiseException` | 12884 | RexxAndJava.java:1321 |
-| RexxAndJava | `jniRaiseException0` | 12917 | RexxAndJava.java:1322 |
-| RexxAndJava | `jniRaiseException1` | 12941 | RexxAndJava.java:1323 |
-| RexxAndJava | `jniRaiseException2` | 12969 | RexxAndJava.java:1324 |
-| RexxAndJava | `jniGetContextVariable` | 13001 | RexxAndJava.java:1325 |
-| RexxAndJava | `jniSetContextVariable` | 13048 | RexxAndJava.java:1326 |
-| RexxAndJava | `jniCheckCondition` | 13091 | RexxAndJava.java:1329 |
-| RexxAndJava | `jniClearCondition` | 13117 | RexxAndJava.java:1330 |
-| RexxAndJava | `jniGetConditionInfo` | 13142 | RexxAndJava.java:1331 |
-| RexxAndJava | `jniCreateCollectionObject` | 13177 | RexxAndJava.java:1384 |
-| RexxAndJava | `jniSetThreadTrace` | 13242 | RexxAndJava.java:1333 |
-| RexxAndJava | `jniHaltThread` | 13265 | RexxAndJava.java:1334 |
-| RexxAndJava | `jniDropContextVariable` | 13290 | RexxAndJava.java:1337 |
-| RexxAndJava | `jniSetContextVariableToNil` | 13321 | RexxAndJava.java:1340 |
-| RexxAndJava | `jniGetCallerContext` | 13352 | RexxAndJava.java:1343 |
-| RexxAndJava | `jniGetAllContextVariables` | 13382 | RexxAndJava.java:1344 |
-| RexxAndJava | `jniGetLocalEnvironment` | 13411 | RexxAndJava.java:1347 |
-| RexxAndJava | `jniGetGlobalEnvironment` | 13440 | RexxAndJava.java:1348 |
-| RexxAndJava | `jniNil` | 13469 | RexxAndJava.java:1350 |
-| RexxAndJava | `jniInterpreterVersion` | 13496 | RexxAndJava.java:1351 |
-| RexxAndJava | `jniLanguageLevel` | 13521 | RexxAndJava.java:1352 |
-| RexxAndJava | `jniProcEnvironment` | 13552 | RexxAndJava.java:1355 |
-| RexxAndJava | `jniGetLocalEnvironment0` | 13632 | RexxAndJava.java:1360 |
-| RexxAndJava | `jniGetGlobalEnvironment0` | 13758 | RexxAndJava.java:1361 |
-| RexxAndJava | `jniNil0` | 13884 | RexxAndJava.java:1362 |
-| RexxAndJava | `jniInterpreterVersion0` | 14009 | RexxAndJava.java:1363 |
-| RexxAndJava | `jniLanguageLevel0` | 14132 | RexxAndJava.java:1364 |
-| RexxAndJava | `jniTestPing` | 14254 | RexxAndJava.java:1367 |
-| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14274 | RexxAndJava.java:1409 |
-| RexxAndJava | `jniRCH_Read` | 14366 | RexxAndJava.java:1375 |
-| RexxAndJava | `jniRCH_ReadAsByteArray` | 14431 | RexxAndJava.java:1376 |
-| RexxAndJava | `jniRCH_Write` | 14481 | RexxAndJava.java:1379,1380 |
-| RexxAndJava | `jniRCH_Write` | 14566 | RexxAndJava.java:1379,1380 |
+| RexxAndJava | `jniSetupNativeJVMPointer` | 8479 | RexxAndJava.java:1088 |
+| RexxAndJava | `jniRexxWaitForTermination` | 8535 | RexxAndJava.java:1125 |
+| RexxAndJava | `jniRexxDidRexxTerminate` | 8584 | RexxAndJava.java:1133 |
+| RexxAndJava | `jniRexxGetTID` | 8612 | RexxAndJava.java:1142 |
+| RexxAndJava | `jniRexxSetHalt` | 8644 | RexxAndJava.java:1177 |
+| RexxAndJava | `jniInitialize4Rexx` | 8699 | RexxAndJava.java:1389 |
+| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9095 | RexxAndJava.java:1188 |
+| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9577 | RexxAndJava.java:1202 |
+| RexxAndJava | `jniRexxRunProgram` | 9619 | RexxAndJava.java:1227 |
+| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10077 | RexxAndJava.java:1258 |
+| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10774 | RexxAndJava.java:1298 |
+| RexxCleanupRef | `jniRexxHaltInterpreterInstance` | 10786 | **not declared** |
+| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 10974 | RexxAndJava.java:1311 |
+| RexxCleanupRef | `jniRexxTerminateInterpreterInstance` | 10986 | RexxCleanupRef.java:421 |
+| RexxAndJava | `jniUnregisterRexxObject` | 11103 | RexxAndJava.java:1285 |
+| RexxCleanupRef | `jniUnregisterRexxObject` | 11116 | RexxCleanupRef.java:432 |
+| RexxAndJava | `jniRaiseCondition` | 12835 | RexxAndJava.java:1320 |
+| RexxAndJava | `jniRaiseException` | 12888 | RexxAndJava.java:1321 |
+| RexxAndJava | `jniRaiseException0` | 12921 | RexxAndJava.java:1322 |
+| RexxAndJava | `jniRaiseException1` | 12945 | RexxAndJava.java:1323 |
+| RexxAndJava | `jniRaiseException2` | 12973 | RexxAndJava.java:1324 |
+| RexxAndJava | `jniGetContextVariable` | 13005 | RexxAndJava.java:1325 |
+| RexxAndJava | `jniSetContextVariable` | 13052 | RexxAndJava.java:1326 |
+| RexxAndJava | `jniCheckCondition` | 13095 | RexxAndJava.java:1329 |
+| RexxAndJava | `jniClearCondition` | 13121 | RexxAndJava.java:1330 |
+| RexxAndJava | `jniGetConditionInfo` | 13146 | RexxAndJava.java:1331 |
+| RexxAndJava | `jniCreateCollectionObject` | 13181 | RexxAndJava.java:1384 |
+| RexxAndJava | `jniSetThreadTrace` | 13246 | RexxAndJava.java:1333 |
+| RexxAndJava | `jniHaltThread` | 13269 | RexxAndJava.java:1334 |
+| RexxAndJava | `jniDropContextVariable` | 13294 | RexxAndJava.java:1337 |
+| RexxAndJava | `jniSetContextVariableToNil` | 13325 | RexxAndJava.java:1340 |
+| RexxAndJava | `jniGetCallerContext` | 13356 | RexxAndJava.java:1343 |
+| RexxAndJava | `jniGetAllContextVariables` | 13386 | RexxAndJava.java:1344 |
+| RexxAndJava | `jniGetLocalEnvironment` | 13415 | RexxAndJava.java:1347 |
+| RexxAndJava | `jniGetGlobalEnvironment` | 13444 | RexxAndJava.java:1348 |
+| RexxAndJava | `jniNil` | 13473 | RexxAndJava.java:1350 |
+| RexxAndJava | `jniInterpreterVersion` | 13500 | RexxAndJava.java:1351 |
+| RexxAndJava | `jniLanguageLevel` | 13525 | RexxAndJava.java:1352 |
+| RexxAndJava | `jniProcEnvironment` | 13556 | RexxAndJava.java:1355 |
+| RexxAndJava | `jniGetLocalEnvironment0` | 13636 | RexxAndJava.java:1360 |
+| RexxAndJava | `jniGetGlobalEnvironment0` | 13762 | RexxAndJava.java:1361 |
+| RexxAndJava | `jniNil0` | 13888 | RexxAndJava.java:1362 |
+| RexxAndJava | `jniInterpreterVersion0` | 14013 | RexxAndJava.java:1363 |
+| RexxAndJava | `jniLanguageLevel0` | 14136 | RexxAndJava.java:1364 |
+| RexxAndJava | `jniTestPing` | 14258 | RexxAndJava.java:1367 |
+| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14278 | RexxAndJava.java:1409 |
+| RexxAndJava | `jniRCH_Read` | 14370 | RexxAndJava.java:1375 |
+| RexxAndJava | `jniRCH_ReadAsByteArray` | 14435 | RexxAndJava.java:1376 |
+| RexxAndJava | `jniRCH_Write` | 14485 | RexxAndJava.java:1379,1380 |
+| RexxAndJava | `jniRCH_Write` | 14570 | RexxAndJava.java:1379,1380 |
 
 ## 4. Java
 

@@ -2,7 +2,7 @@
 
 *20/10/2026; since 15/11/2026 on SVN `branches/850` r1131, which adds the
 11 JDOR groups (r1128). Build: `main` (SVN `branches/850` r1125, r1131 since
-15/11/2026) with
+15/11/2026, r1133 since 6/12/2026 with the same numbers) with
 [`scripts/build.sh`](../scripts/build.sh); ooRexx 5.3.0 r13278; OpenJDK
 21.0.12.1 (classes compiled with `javac --release 8`); Ubuntu 24.04 x86_64.
 Rechecked with the same results, with and without `--legacy-lib-name`, on

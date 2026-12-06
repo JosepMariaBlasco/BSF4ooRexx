@@ -2,7 +2,7 @@
 /*
    author:     Rene Vincent Jansen ("rvj"), 2006-11
    purpose:    demonstrate how to use JDBC using different RDBMS
-   version:    0.6
+   version:    0.7
    needs:      JDBC-driver (usually a .jar archive) added to CLASSPATH, such that Java can
                find the JDBC related classes of the database you wish to work with
 
@@ -33,7 +33,6 @@
                    can download for Java via <https://github.com/xerial/sqlite-jdbc> at:
                    <https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/>. The JDBC driver
                    includes the binaries for most of the important operating systems already!
-                   Just add "hsqldb.jar" to the CLASSPATH environment variable.
 
                  - "P" - PostgreSQL: <https://www.postgresql.org/>, an open-source RDBMS
                    implemented in C++, you need to run the RDBMS separately, which you
@@ -43,14 +42,6 @@
                    add e.g. "postgresql-42.2.14.jar" (use the latest version and adjust
                    the file name) to the CLASSPATH environment variable. ; also adjust the
                    connection URL according to your database name, userid and password
-
-                 - "S" - SQLite: <https://www.sqlite.org/index.html>, an open-source RDBMS
-                   implemented in C++, popular usage (e.g. in mobiles); JDBC includes
-                   the SQLite engines for all operating systems(!), so only need to
-                   download the JDBC driver, download page:
-                   <https://repo1.maven.org/maven2/org/xerial/sqlite-jdbc/>, add e.g.
-                   "sqlite-jdbc-3.32.3.2.jar" (use the latest version and adjust the
-                   file name) to the CLASSPATH environment variable.
 
                  - "Y" - MySQL: <https://www.mysql.com/>, an open-source RDBMS implemented in
                    C++ and owned by Oracle, community RDBMS <https://dev.mysql.com/downloads/>;
@@ -63,12 +54,12 @@
                    connection URL according to your database name, userid and password.
 
                  - "Z" - H2 Database: <https://h2database.com/html/main.htm>, a very fast
-                   Open Source Cross Platform Db written in Java. DB can be run Embedded within 
-                   the application or in Network Server mode. In-memory Databases are supported 
-                   as well. Latest Stable Version is v1.4.199. There is a Windows Setup .exe program 
+                   Open Source Cross Platform Db written in Java. DB can be run Embedded within
+                   the application or in Network Server mode. In-memory Databases are supported
+                   as well. Latest Stable Version is v1.4.199. There is a Windows Setup .exe program
                    or a Zip Archive for other Platforms, such as Linux and MAC OS X. Default
                    Installations use port 8082 For Network Client Administration Console. For JDBC
-                   Access Deploy the Jar File, h2-1.4.199.jar to the Java Classpath. 
+                   Access Deploy the Jar File, h2-1.4.199.jar to the Java Classpath.
 
    changed:    - 20061128, rvj
                - 20061201, rvj
@@ -81,6 +72,7 @@
                - 20200812, rgf: added MariaDB, MySQL, SQLite, adjusted hsql and PostgreSQL
                - 20200814, rgf: renamed to ".rex", fixed error in error branch
                - 20210914, tfd: add Option for H2 Embedded Java Database
+               - 20261103, rgf: remove wrong last sentence in "-L" and wrong "-S" paragraph altogether
    license:    Apache License 2.0
 */
 
