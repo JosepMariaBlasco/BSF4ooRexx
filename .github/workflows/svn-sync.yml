@@ -23,6 +23,11 @@ on:
   schedule:
     - cron: "23 3 * * *"        # 03:23 UTC, every day
   workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch to sync (main; another one only to rehearse the job)"
+        required: false
+        default: main
 
 permissions:
   contents: write               # push the merge to main
@@ -41,10 +46,11 @@ jobs:
     runs-on: ubuntu-24.04
     env:
       GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ inputs.branch || 'main' }}
     steps:
       - uses: actions/checkout@v5
         with:
-          ref: main
+          ref: ${{ env.BRANCH }}
           fetch-depth: 0          # the whole history: git svn reads it
 
       # The runner's git comes from the git-core PPA and is newer than
@@ -100,15 +106,15 @@ jobs:
             echo "docs/inventory-tables.md did not change"
           fi
 
-      - name: Push to main
+      - name: Push
         if: steps.sync.outputs.new == 'yes'
         run: |
           git checkout -q -- . 2> /dev/null || true     # leftovers of a failed inventory step
-          git push origin HEAD:main
+          git push origin "HEAD:$BRANCH"
 
       - name: Start the CI on the pushed commit
         if: steps.sync.outputs.new == 'yes'
-        run: gh workflow run ci.yml --ref main
+        run: gh workflow run ci.yml --ref "$BRANCH"
 
       # ---- always ---------------------------------------------------------
       - name: Summary
