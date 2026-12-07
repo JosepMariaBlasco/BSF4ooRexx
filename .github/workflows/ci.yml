@@ -51,7 +51,8 @@ jobs:
           sed 's/^== //' check.txt >> "$GITHUB_STEP_SUMMARY"
           case "$status" in
             0) ;;
-            2) open="$(gh issue list --state open --search 'in:title "SVN sync needs a hand"' --json number --jq length)"
+            2) open="$(gh api "repos/$GITHUB_REPOSITORY/issues?state=open&per_page=100" \
+                        --jq '[.[] | select(.title == "SVN sync needs a hand")] | length')"
                if [ "$open" != 0 ]; then
                  echo "::warning::main is behind SVN, and the sync is waiting for a hand (see the open issue): not started"
                else
