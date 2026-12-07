@@ -10,6 +10,13 @@
 # every night; docs/svn-sync.md explains the whole thing).
 #
 # Usage:  scripts/svn-sync.sh            (in a clean checkout of main)
+#         scripts/svn-sync.sh --check    (anywhere: only steps 1 and 2)
+#
+# --check only compares: it says which SVN revision the branch has and which
+# one is the newest in SVN, and changes nothing (no fetch, no merge, no files
+# written). It takes a few seconds and needs only subversion. The CI runs it
+# on every push and starts the sync if main is behind; so does every working
+# session when it starts.
 #
 # What it does:
 #   1. finds the last SVN revision already in this branch (the highest
@@ -30,7 +37,8 @@
 # branch is left as it was and the reason is written to
 # build/svn-sync/report.md.
 #
-# Exit status: 0  done (merged, or nothing new)
+# Exit status: 0  done (merged, or nothing new; --check: up to date)
+#              2  --check only: SVN has revisions that the branch has not
 #              3  the merge had conflicts          (nothing changed)
 #              4  a check against SVN failed       (nothing changed)
 #              1  anything else (SourceForge not answering, a shallow clone...)
@@ -39,7 +47,8 @@
 #         RANGE ("r1132-r1133") and, under GitHub Actions, the same values as
 #         outputs of the step. build/svn-sync/summary.md: what was merged.
 #
-# Needs:  git-svn and subversion (apt-get install git-svn subversion).
+# Needs:  git-svn and subversion (apt-get install git-svn subversion);
+#         --check, only subversion.
 # -----------------------------------------------------------------------------
 set -euo pipefail
 
@@ -49,7 +58,13 @@ SVN_URL="${SVN_URL:-https://svn.code.sf.net/p/bsf4oorexx/code/branches/850}"
 OUT="$ROOT/build/svn-sync"
 REPORT="$OUT/report.md"
 SUMMARY="$OUT/summary.md"
-rm -rf "$OUT"; mkdir -p "$OUT"
+CHECK=no
+case "${1:-}" in
+  '')      ;;
+  --check) CHECK=yes ;;
+  *)       echo "usage: scripts/svn-sync.sh [--check]" >&2; exit 1 ;;
+esac
+[ "$CHECK" = yes ] || { rm -rf "$OUT"; mkdir -p "$OUT"; }
 
 say()  { echo "== $*"; }
 result() {   # result NEW [FROM TO]
@@ -80,7 +95,7 @@ svn_try() {
 
 # ------------------------------------------------------------ preconditions
 BRANCH="$(git rev-parse --abbrev-ref HEAD)"
-[ -z "$(git status --porcelain --untracked-files=no)" ] \
+[ "$CHECK" = yes ] || [ -z "$(git status --porcelain --untracked-files=no)" ] \
   || { echo "the working tree has changes: commit or stash them first" >&2; exit 1; }
 [ "$(git rev-parse --is-shallow-repository)" = false ] \
   || echo "   note: a shallow clone; the last SVN commit must be within its history" >&2
@@ -100,6 +115,11 @@ say "$BRANCH has SVN branches/850 up to r$HAVE ($(git rev-parse --short "$HAVE_C
 NEWEST="$(svn_try svn info --show-item last-changed-revision "$SVN_URL")"
 case "$NEWEST" in ''|*[!0-9]*) echo "SourceForge did not give a revision: \"$NEWEST\"" >&2; exit 1 ;; esac
 say "SVN branches/850 is at r$NEWEST"
+if [ "$CHECK" = yes ]; then
+  if [ "$NEWEST" -le "$HAVE" ]; then say "up to date"; exit 0; fi
+  say "behind: r$((HAVE + 1)) to r$NEWEST are not in $BRANCH"
+  exit 2
+fi
 if [ "$NEWEST" -le "$HAVE" ]; then
   say "nothing new"
   echo "Nothing new: SVN \`branches/850\` is at r$NEWEST, and so is \`$BRANCH\`." > "$SUMMARY"
