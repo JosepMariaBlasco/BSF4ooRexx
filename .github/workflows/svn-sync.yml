@@ -17,6 +17,9 @@
 # on it (a push made by a workflow does not start it by itself).
 #
 # The branch "additions" is not touched: it is merged by hand.
+#
+# A scheduled job can be skipped: the CI (ci.yml, job "svn") checks on every
+# run that main is not behind SVN, and starts this workflow if it is.
 name: SVN sync
 
 on:

@@ -39,6 +39,35 @@ runs [`scripts/svn-sync.sh`](../scripts/svn-sync.sh):
 The run's page on GitHub (*Actions*, *SVN sync*) shows a summary: nothing
 new, or the list of revisions merged.
 
+## The check, in case a night is skipped
+
+GitHub does not guarantee its scheduled jobs: a night can be skipped, and
+nothing says so (on 7/12/2026, the first night, no run was created). So the
+sync does not depend on the schedule alone:
+
+- `scripts/svn-sync.sh --check` only compares the last SVN revision in the
+  branch with the newest one in SVN. It changes nothing, takes a few
+  seconds, needs only `subversion`, and ends with status 0 (up to date) or
+  2 (behind):
+
+  ```
+  == main has SVN branches/850 up to r1133 (77c43d0)
+  == SVN branches/850 is at r1135
+  == behind: r1134 to r1135 are not in main
+  ```
+
+- **Every run of the CI** does that check on `main` (the job "main up to
+  date with SVN" of [`ci.yml`](../.github/workflows/ci.yml)), whatever
+  branch was pushed. If `main` is behind, it starts the sync, which merges,
+  pushes and starts the CI again on the result. The job only warns; it
+  never fails the CI. If the issue "SVN sync needs a hand" is open, it does
+  not start the sync again: that one is waiting for a person.
+- Every working session does the same check when it starts, and starts the
+  sync by hand if needed.
+
+Decided by Josep Maria Blasco on 7/12/2026: almost free in most cases, at
+the price of a short wait when there is something to merge.
+
 ## What this repository adds, and what it never touches
 
 On top of the SVN tree, `main` has only these, none of which exists in SVN:
@@ -91,7 +120,8 @@ passed).
 
 - GitHub runs scheduled jobs when it has machines free: the job can start
   some minutes late, and once in a while a night is skipped. The next run
-  brings everything that is pending, however many revisions.
+  brings everything that is pending, however many revisions, and the check
+  above starts one at the next push.
 - GitHub disables the scheduled jobs of a public repository after 60 days
   without any activity in it (a commit by Rony that the job merges is
   activity). So that it does not happen in a quiet period, every run of the

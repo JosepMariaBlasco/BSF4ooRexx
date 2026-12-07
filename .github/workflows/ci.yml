@@ -21,6 +21,47 @@ on:
         required: false
 
 jobs:
+  # The nightly sync (svn-sync.yml) is a scheduled job, and GitHub now and
+  # then skips one. So every run of the CI asks SourceForge, in a few
+  # seconds, whether main has everything SVN has; if it has not, it starts
+  # the sync, which merges, pushes and starts the CI again on the result.
+  # This job never fails the CI: it warns. docs/svn-sync.md.
+  svn:
+    name: main up to date with SVN
+    if: github.event_name != 'pull_request' && github.repository == 'JosepMariaBlasco/BSF4ooRexx'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: write              # start the sync
+      issues: read                # is the sync already waiting for a hand?
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 100        # the last SVN commit is near the top
+      - name: Compare main with SVN branches/850
+        run: |
+          command -v svn > /dev/null || {
+            sudo apt-get update -q > /dev/null
+            sudo apt-get install -y -q subversion > /dev/null
+          }
+          status=0; scripts/svn-sync.sh --check | tee check.txt || status=$?
+          sed 's/^== //' check.txt >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) ;;
+            2) open="$(gh issue list --state open --search 'in:title "SVN sync needs a hand"' --json number --jq length)"
+               if [ "$open" != 0 ]; then
+                 echo "::warning::main is behind SVN, and the sync is waiting for a hand (see the open issue): not started"
+               else
+                 gh workflow run svn-sync.yml --ref main
+                 echo "::warning::main was behind SVN: the sync has been started"
+                 echo "The sync has been started." >> "$GITHUB_STEP_SUMMARY"
+               fi ;;
+            *) echo "::warning::could not compare main with SVN (status $status)" ;;
+          esac
+
   linux:
     name: Linux, Java ${{ matrix.java }}
     runs-on: ubuntu-24.04
