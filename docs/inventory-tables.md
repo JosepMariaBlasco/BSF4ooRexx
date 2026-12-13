@@ -537,62 +537,62 @@ The native routine `BSF` passes its first argument to `RexxAndJava.javaCallBSF()
 
 | Subfunction | Synonyms | Enum (line) | Case | BSF.CLS | Refcard | Tests |
 |---|---|---|---:|---|---|---:|
-| `getFieldValue` |  | `GET_FIELD_VALUE` (44) | 3368 | yes | yes | 6 |
-| `invoke` |  | `INVOKE` (46) | 3630 | yes | yes | 20 |
-| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4098 | yes | yes | 117 |
-| `createArray` | `CREATEJAVAARRAY` | `CREATE_ARRAY_OBJECT` (50) | 2863 | yes | yes | 5 |
-| `arrayAt` |  | `ARRAY_AT` (51) | 2954 | yes | yes | 2 |
-| `arrayPut` |  | `ARRAY_PUT` (52) | 2962 | yes | yes | 3 |
-| `arrayLength` |  | `ARRAY_LENGTH` (53) | 3183 | yes | yes | 1 |
-| `wrapArray` |  | `WRAP_ARRAY_OBJECT` (54) | 2983 | yes | yes | 0 |
-| `loadClass` |  | `LOAD_CLASS` (56) | 3906 | yes | yes | 22 |
-| `unregisterBean` |  | `UNREGISTER_BEAN` (57) | 4233 | yes | yes | 3 |
-| `strictArg` |  | `CREATE_STRICT_ARGUMENT` (59) | 3208 | yes | - | 4 |
-| `increaseRefCounter` |  | `INCREASE_REF_COUNTER` (62) | 4626 | yes | - | 0 |
-| `setFieldValue` |  | `SET_FIELD_VALUE` (64) | 3369 | yes | yes | 5 |
-| `unbox` |  | `UNBOX` (66) | 4181 | yes | yes | 2 |
-| `invokeJSO` |  | `INVOKE_JSO` (68) | 3632 | yes | - | 1 |
-| `getFieldValueJSO` |  | `GET_FIELD_VALUE_JSO` (69) | 3372 | yes | - | 3 |
-| `getStaticValueJSO` |  | `GET_STATIC_FIELD_VALUE_JSO` (70) | 3377 | yes | - | 3 |
-| `createArrayOf` | `CREATEJAVAARRAYOF` | `CREATE_ARRAY_OBJECT_OF` (72) | 2776 | yes | - | 19 |
-| `getRexxAndJava` | `GETRAJO` | `GET_REXX_AND_JAVA` (74) | 3333 | yes | - | 1 |
-| `getBSFManager` |  | `GET_BSF_MANAGER` (75) | 3316 | - | yes | 4 |
-| `getRexxEngine` |  | `GET_REXX_ENGINE` (76) | 3350 | yes | - | 1 |
-| `get_RII_id` |  | `GET_RII_ID` (77) | 4606 | yes | - | 0 |
-| `lookupBean` |  | `LOOKUP_BEAN` (79) | 3878 | yes | yes | 3 |
-| `getStaticValue` |  | `GET_STATIC_FIELD_VALUE` (81) | 3376 | yes | yes | 5 |
-| `rawRegisterBean` |  | `RAW_REGISTER_BEAN` (83) | 3963 | - | yes | 2 |
-| `arrayPutStrict` |  | `ARRAY_PUT_STRICT` (85) | 2972 | yes | yes | 1 |
-| `invokeStrict` |  | `INVOKE_STRICT` (87) | 3631 | yes | yes | 9 |
-| `invokeStrictJSO` |  | `INVOKE_STRICT_JSO` (88) | 3633 | yes | - | 0 |
-| `getFieldValueStrict` |  | `GET_FIELD_VALUE_STRICT` (89) | 3370 | yes | yes | 9 |
-| `setFieldValueStrict` |  | `SET_FIELD_VALUE_STRICT` (90) | 3371 | yes | yes | 8 |
-| `getStaticValueStrict` |  | `GET_STATIC_FIELD_VALUE_STRICT` (92) | 3378 | yes | yes | 5 |
-| `getFieldValueStrictJSO` |  | `GET_FIELD_VALUE_STRICT_JSO` (93) | 3373 | yes | - | 3 |
-| `getStaticValueStrictJSO` |  | `GET_STATIC_FIELD_VALUE_STRICT_JSO` (94) | 3379 | yes | - | 2 |
-| `registerBeanStrict` | `NEWSTRICT` | `REGISTER_BEAN_STRICT` (96) | 4099 | - | yes | 7 |
-| `wrapEnumeration` |  | `WRAP_ENUMERATION_OBJECT` (98) | 4413 | yes | - | 0 |
-| `exit` |  | `EXIT` (100) | 3283 | yes | n/a | n/a |
-| `bsfPrefixReturnValue` |  | `BSF_PREFIX_RETURN_VALUE` (101) | 4287 | yes | yes | 49 |
-| `addEventListener` |  | `ADD_EVENT_LISTENER` (103) | 2718 | yes | yes | 0 |
-| `carryOutSystemExit` |  | `CARRY_OUT_SYSTEM_EXIT` (104) | 4326 | - | - | 0 |
-| `getEnv` |  | `ENV_GET` (105) | 4466 | - | - | 0 |
-| `setEnv` |  | `ENV_SET` (106) | 4467 | - | - | 0 |
-| `getPropertyValue` |  | `GET_PROPERTY_VALUE` (107) | 3486 | yes | yes | 0 |
-| `getPropertyValueJSO` |  | `GET_PROPERTY_VALUE_JSO` (108) | 3487 | yes | - | 1 |
-| `version` |  | `GET_VERSION` (109) | 3803 | yes | n/a | n/a |
-| `isA` |  | `IS_INSTANCE` (110) | 3749 | yes | yes | 19 |
-| `kudos` |  | `KUDOS` (111) | 4514 | - | - | 0 |
-| `pollEventText` |  | `POLL_EVENT_TEXT` (112) | 4007 | yes | yes | 2 |
-| `postEventText` |  | `POST_EVENT_TEXT` (113) | 4059 | yes | yes | 3 |
-| `haltThread` |  | `REXX_HALT` (114) | 4443 | yes | yes | 0 |
-| `setPropertyValue` |  | `SET_PROPERTY_VALUE` (115) | 3489 | yes | yes | 0 |
-| `setPropertyValueStrict` |  | `SET_PROPERTY_VALUE_STRICT` (116) | 3490 | yes | yes | 0 |
-| `setRexxNullString` |  | `SET_REXX_NULL_STRING` (117) | 4266 | yes | yes | 3 |
-| `sleep` |  | `SLEEP` (118) | 4366 | yes | yes | 3 |
-| `rexxReflectObject` |  | `REXX_REFLECT_OBJECT` (120) | 4687 | - | - | 3 |
-| `getBeanRefCount` |  | `GET_BEAN_REFCOUNT` (122) | 4742 | - | - | 1 |
-| `testPing` |  | `TEST_PING` (123) | 4765 | - | - | 0 |
+| `getFieldValue` |  | `GET_FIELD_VALUE` (44) | 3370 | yes | yes | 6 |
+| `invoke` |  | `INVOKE` (46) | 3632 | yes | yes | 20 |
+| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4100 | yes | yes | 117 |
+| `createArray` | `CREATEJAVAARRAY` | `CREATE_ARRAY_OBJECT` (50) | 2865 | yes | yes | 5 |
+| `arrayAt` |  | `ARRAY_AT` (51) | 2956 | yes | yes | 2 |
+| `arrayPut` |  | `ARRAY_PUT` (52) | 2964 | yes | yes | 3 |
+| `arrayLength` |  | `ARRAY_LENGTH` (53) | 3185 | yes | yes | 1 |
+| `wrapArray` |  | `WRAP_ARRAY_OBJECT` (54) | 2985 | yes | yes | 0 |
+| `loadClass` |  | `LOAD_CLASS` (56) | 3908 | yes | yes | 22 |
+| `unregisterBean` |  | `UNREGISTER_BEAN` (57) | 4235 | yes | yes | 3 |
+| `strictArg` |  | `CREATE_STRICT_ARGUMENT` (59) | 3210 | yes | - | 4 |
+| `increaseRefCounter` |  | `INCREASE_REF_COUNTER` (62) | 4628 | yes | - | 0 |
+| `setFieldValue` |  | `SET_FIELD_VALUE` (64) | 3371 | yes | yes | 5 |
+| `unbox` |  | `UNBOX` (66) | 4183 | yes | yes | 2 |
+| `invokeJSO` |  | `INVOKE_JSO` (68) | 3634 | yes | - | 1 |
+| `getFieldValueJSO` |  | `GET_FIELD_VALUE_JSO` (69) | 3374 | yes | - | 3 |
+| `getStaticValueJSO` |  | `GET_STATIC_FIELD_VALUE_JSO` (70) | 3379 | yes | - | 3 |
+| `createArrayOf` | `CREATEJAVAARRAYOF` | `CREATE_ARRAY_OBJECT_OF` (72) | 2778 | yes | - | 19 |
+| `getRexxAndJava` | `GETRAJO` | `GET_REXX_AND_JAVA` (74) | 3335 | yes | - | 1 |
+| `getBSFManager` |  | `GET_BSF_MANAGER` (75) | 3318 | - | yes | 4 |
+| `getRexxEngine` |  | `GET_REXX_ENGINE` (76) | 3352 | yes | - | 1 |
+| `get_RII_id` |  | `GET_RII_ID` (77) | 4608 | yes | - | 0 |
+| `lookupBean` |  | `LOOKUP_BEAN` (79) | 3880 | yes | yes | 3 |
+| `getStaticValue` |  | `GET_STATIC_FIELD_VALUE` (81) | 3378 | yes | yes | 5 |
+| `rawRegisterBean` |  | `RAW_REGISTER_BEAN` (83) | 3965 | - | yes | 2 |
+| `arrayPutStrict` |  | `ARRAY_PUT_STRICT` (85) | 2974 | yes | yes | 1 |
+| `invokeStrict` |  | `INVOKE_STRICT` (87) | 3633 | yes | yes | 9 |
+| `invokeStrictJSO` |  | `INVOKE_STRICT_JSO` (88) | 3635 | yes | - | 0 |
+| `getFieldValueStrict` |  | `GET_FIELD_VALUE_STRICT` (89) | 3372 | yes | yes | 9 |
+| `setFieldValueStrict` |  | `SET_FIELD_VALUE_STRICT` (90) | 3373 | yes | yes | 8 |
+| `getStaticValueStrict` |  | `GET_STATIC_FIELD_VALUE_STRICT` (92) | 3380 | yes | yes | 5 |
+| `getFieldValueStrictJSO` |  | `GET_FIELD_VALUE_STRICT_JSO` (93) | 3375 | yes | - | 3 |
+| `getStaticValueStrictJSO` |  | `GET_STATIC_FIELD_VALUE_STRICT_JSO` (94) | 3381 | yes | - | 2 |
+| `registerBeanStrict` | `NEWSTRICT` | `REGISTER_BEAN_STRICT` (96) | 4101 | - | yes | 7 |
+| `wrapEnumeration` |  | `WRAP_ENUMERATION_OBJECT` (98) | 4415 | yes | - | 0 |
+| `exit` |  | `EXIT` (100) | 3285 | yes | n/a | n/a |
+| `bsfPrefixReturnValue` |  | `BSF_PREFIX_RETURN_VALUE` (101) | 4289 | yes | yes | 49 |
+| `addEventListener` |  | `ADD_EVENT_LISTENER` (103) | 2720 | yes | yes | 0 |
+| `carryOutSystemExit` |  | `CARRY_OUT_SYSTEM_EXIT` (104) | 4328 | - | - | 0 |
+| `getEnv` |  | `ENV_GET` (105) | 4468 | - | - | 0 |
+| `setEnv` |  | `ENV_SET` (106) | 4469 | - | - | 0 |
+| `getPropertyValue` |  | `GET_PROPERTY_VALUE` (107) | 3488 | yes | yes | 0 |
+| `getPropertyValueJSO` |  | `GET_PROPERTY_VALUE_JSO` (108) | 3489 | yes | - | 1 |
+| `version` |  | `GET_VERSION` (109) | 3805 | yes | n/a | n/a |
+| `isA` |  | `IS_INSTANCE` (110) | 3751 | yes | yes | 19 |
+| `kudos` |  | `KUDOS` (111) | 4516 | - | - | 0 |
+| `pollEventText` |  | `POLL_EVENT_TEXT` (112) | 4009 | yes | yes | 2 |
+| `postEventText` |  | `POST_EVENT_TEXT` (113) | 4061 | yes | yes | 3 |
+| `haltThread` |  | `REXX_HALT` (114) | 4445 | yes | yes | 0 |
+| `setPropertyValue` |  | `SET_PROPERTY_VALUE` (115) | 3491 | yes | yes | 0 |
+| `setPropertyValueStrict` |  | `SET_PROPERTY_VALUE_STRICT` (116) | 3492 | yes | yes | 0 |
+| `setRexxNullString` |  | `SET_REXX_NULL_STRING` (117) | 4268 | yes | yes | 3 |
+| `sleep` |  | `SLEEP` (118) | 4368 | yes | yes | 3 |
+| `rexxReflectObject` |  | `REXX_REFLECT_OBJECT` (120) | 4689 | - | - | 3 |
+| `getBeanRefCount` |  | `GET_BEAN_REFCOUNT` (122) | 4744 | - | - | 1 |
+| `testPing` |  | `TEST_PING` (123) | 4767 | - | - | 0 |
 
 ## 3. The JNI library (`libBSF4ooRexx850.so`, `bsf4oorexx.dev/source_cc/BSF4ooRexx.cc`)
 
@@ -633,56 +633,56 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 
 | Java class | Native method | `.cc` line | Java declaration |
 |---|---|---:|---|
-| RexxAndJava | `jniSetupNativeJVMPointer` | 8479 | RexxAndJava.java:1088 |
-| RexxAndJava | `jniRexxWaitForTermination` | 8535 | RexxAndJava.java:1125 |
-| RexxAndJava | `jniRexxDidRexxTerminate` | 8584 | RexxAndJava.java:1133 |
-| RexxAndJava | `jniRexxGetTID` | 8612 | RexxAndJava.java:1142 |
-| RexxAndJava | `jniRexxSetHalt` | 8644 | RexxAndJava.java:1177 |
-| RexxAndJava | `jniInitialize4Rexx` | 8699 | RexxAndJava.java:1389 |
-| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9095 | RexxAndJava.java:1188 |
-| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9577 | RexxAndJava.java:1202 |
-| RexxAndJava | `jniRexxRunProgram` | 9619 | RexxAndJava.java:1227 |
-| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10077 | RexxAndJava.java:1258 |
-| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10774 | RexxAndJava.java:1298 |
+| RexxAndJava | `jniSetupNativeJVMPointer` | 8479 | RexxAndJava.java:1090 |
+| RexxAndJava | `jniRexxWaitForTermination` | 8535 | RexxAndJava.java:1127 |
+| RexxAndJava | `jniRexxDidRexxTerminate` | 8584 | RexxAndJava.java:1135 |
+| RexxAndJava | `jniRexxGetTID` | 8612 | RexxAndJava.java:1144 |
+| RexxAndJava | `jniRexxSetHalt` | 8644 | RexxAndJava.java:1179 |
+| RexxAndJava | `jniInitialize4Rexx` | 8699 | RexxAndJava.java:1391 |
+| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9095 | RexxAndJava.java:1190 |
+| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9577 | RexxAndJava.java:1204 |
+| RexxAndJava | `jniRexxRunProgram` | 9619 | RexxAndJava.java:1229 |
+| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10077 | RexxAndJava.java:1260 |
+| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10774 | RexxAndJava.java:1300 |
 | RexxCleanupRef | `jniRexxHaltInterpreterInstance` | 10786 | **not declared** |
-| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 10974 | RexxAndJava.java:1311 |
+| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 10974 | RexxAndJava.java:1313 |
 | RexxCleanupRef | `jniRexxTerminateInterpreterInstance` | 10986 | RexxCleanupRef.java:421 |
-| RexxAndJava | `jniUnregisterRexxObject` | 11103 | RexxAndJava.java:1285 |
+| RexxAndJava | `jniUnregisterRexxObject` | 11103 | RexxAndJava.java:1287 |
 | RexxCleanupRef | `jniUnregisterRexxObject` | 11116 | RexxCleanupRef.java:432 |
-| RexxAndJava | `jniRaiseCondition` | 12835 | RexxAndJava.java:1320 |
-| RexxAndJava | `jniRaiseException` | 12888 | RexxAndJava.java:1321 |
-| RexxAndJava | `jniRaiseException0` | 12921 | RexxAndJava.java:1322 |
-| RexxAndJava | `jniRaiseException1` | 12945 | RexxAndJava.java:1323 |
-| RexxAndJava | `jniRaiseException2` | 12973 | RexxAndJava.java:1324 |
-| RexxAndJava | `jniGetContextVariable` | 13005 | RexxAndJava.java:1325 |
-| RexxAndJava | `jniSetContextVariable` | 13052 | RexxAndJava.java:1326 |
-| RexxAndJava | `jniCheckCondition` | 13095 | RexxAndJava.java:1329 |
-| RexxAndJava | `jniClearCondition` | 13121 | RexxAndJava.java:1330 |
-| RexxAndJava | `jniGetConditionInfo` | 13146 | RexxAndJava.java:1331 |
-| RexxAndJava | `jniCreateCollectionObject` | 13181 | RexxAndJava.java:1384 |
-| RexxAndJava | `jniSetThreadTrace` | 13246 | RexxAndJava.java:1333 |
-| RexxAndJava | `jniHaltThread` | 13269 | RexxAndJava.java:1334 |
-| RexxAndJava | `jniDropContextVariable` | 13294 | RexxAndJava.java:1337 |
-| RexxAndJava | `jniSetContextVariableToNil` | 13325 | RexxAndJava.java:1340 |
-| RexxAndJava | `jniGetCallerContext` | 13356 | RexxAndJava.java:1343 |
-| RexxAndJava | `jniGetAllContextVariables` | 13386 | RexxAndJava.java:1344 |
-| RexxAndJava | `jniGetLocalEnvironment` | 13415 | RexxAndJava.java:1347 |
-| RexxAndJava | `jniGetGlobalEnvironment` | 13444 | RexxAndJava.java:1348 |
-| RexxAndJava | `jniNil` | 13473 | RexxAndJava.java:1350 |
-| RexxAndJava | `jniInterpreterVersion` | 13500 | RexxAndJava.java:1351 |
-| RexxAndJava | `jniLanguageLevel` | 13525 | RexxAndJava.java:1352 |
-| RexxAndJava | `jniProcEnvironment` | 13556 | RexxAndJava.java:1355 |
-| RexxAndJava | `jniGetLocalEnvironment0` | 13636 | RexxAndJava.java:1360 |
-| RexxAndJava | `jniGetGlobalEnvironment0` | 13762 | RexxAndJava.java:1361 |
-| RexxAndJava | `jniNil0` | 13888 | RexxAndJava.java:1362 |
-| RexxAndJava | `jniInterpreterVersion0` | 14013 | RexxAndJava.java:1363 |
-| RexxAndJava | `jniLanguageLevel0` | 14136 | RexxAndJava.java:1364 |
-| RexxAndJava | `jniTestPing` | 14258 | RexxAndJava.java:1367 |
-| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14278 | RexxAndJava.java:1409 |
-| RexxAndJava | `jniRCH_Read` | 14370 | RexxAndJava.java:1375 |
-| RexxAndJava | `jniRCH_ReadAsByteArray` | 14435 | RexxAndJava.java:1376 |
-| RexxAndJava | `jniRCH_Write` | 14485 | RexxAndJava.java:1379,1380 |
-| RexxAndJava | `jniRCH_Write` | 14570 | RexxAndJava.java:1379,1380 |
+| RexxAndJava | `jniRaiseCondition` | 12835 | RexxAndJava.java:1322 |
+| RexxAndJava | `jniRaiseException` | 12888 | RexxAndJava.java:1323 |
+| RexxAndJava | `jniRaiseException0` | 12921 | RexxAndJava.java:1324 |
+| RexxAndJava | `jniRaiseException1` | 12945 | RexxAndJava.java:1325 |
+| RexxAndJava | `jniRaiseException2` | 12973 | RexxAndJava.java:1326 |
+| RexxAndJava | `jniGetContextVariable` | 13005 | RexxAndJava.java:1327 |
+| RexxAndJava | `jniSetContextVariable` | 13052 | RexxAndJava.java:1328 |
+| RexxAndJava | `jniCheckCondition` | 13095 | RexxAndJava.java:1331 |
+| RexxAndJava | `jniClearCondition` | 13121 | RexxAndJava.java:1332 |
+| RexxAndJava | `jniGetConditionInfo` | 13146 | RexxAndJava.java:1333 |
+| RexxAndJava | `jniCreateCollectionObject` | 13181 | RexxAndJava.java:1386 |
+| RexxAndJava | `jniSetThreadTrace` | 13246 | RexxAndJava.java:1335 |
+| RexxAndJava | `jniHaltThread` | 13269 | RexxAndJava.java:1336 |
+| RexxAndJava | `jniDropContextVariable` | 13294 | RexxAndJava.java:1339 |
+| RexxAndJava | `jniSetContextVariableToNil` | 13325 | RexxAndJava.java:1342 |
+| RexxAndJava | `jniGetCallerContext` | 13356 | RexxAndJava.java:1345 |
+| RexxAndJava | `jniGetAllContextVariables` | 13386 | RexxAndJava.java:1346 |
+| RexxAndJava | `jniGetLocalEnvironment` | 13415 | RexxAndJava.java:1349 |
+| RexxAndJava | `jniGetGlobalEnvironment` | 13444 | RexxAndJava.java:1350 |
+| RexxAndJava | `jniNil` | 13473 | RexxAndJava.java:1352 |
+| RexxAndJava | `jniInterpreterVersion` | 13500 | RexxAndJava.java:1353 |
+| RexxAndJava | `jniLanguageLevel` | 13525 | RexxAndJava.java:1354 |
+| RexxAndJava | `jniProcEnvironment` | 13556 | RexxAndJava.java:1357 |
+| RexxAndJava | `jniGetLocalEnvironment0` | 13636 | RexxAndJava.java:1362 |
+| RexxAndJava | `jniGetGlobalEnvironment0` | 13762 | RexxAndJava.java:1363 |
+| RexxAndJava | `jniNil0` | 13888 | RexxAndJava.java:1364 |
+| RexxAndJava | `jniInterpreterVersion0` | 14013 | RexxAndJava.java:1365 |
+| RexxAndJava | `jniLanguageLevel0` | 14136 | RexxAndJava.java:1366 |
+| RexxAndJava | `jniTestPing` | 14258 | RexxAndJava.java:1369 |
+| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14278 | RexxAndJava.java:1411 |
+| RexxAndJava | `jniRCH_Read` | 14370 | RexxAndJava.java:1377 |
+| RexxAndJava | `jniRCH_ReadAsByteArray` | 14435 | RexxAndJava.java:1378 |
+| RexxAndJava | `jniRCH_Write` | 14485 | RexxAndJava.java:1381,1382 |
+| RexxAndJava | `jniRCH_Write` | 14570 | RexxAndJava.java:1381,1382 |
 
 ## 4. Java
 
@@ -1120,19 +1120,19 @@ Source: `bsf4oorexx.dev/source_java/RexxAnalyzeRegistry.java`:195; class Javadoc
 
 #### `org.rexxla.bsf.engines.rexx.RexxAndJava$RAJBean` (class)
 
-Source: `bsf4oorexx.dev/source_java/RexxAndJava.java`:6290; class Javadoc: yes.
+Source: `bsf4oorexx.dev/source_java/RexxAndJava.java`:6292; class Javadoc: yes.
 
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
-| `public RexxAndJava$RAJBean(String, Object)` | constructor | 6305 | - | 0 |
-| `public Object getName()` | method | 6319 | - | 11 |
-| `public Object getJavaObject()` | method | 6323 | - | 0 |
-| `public int getRefCount()` | method | 6327 | - | 0 |
-| `public String toString()` | method | 6331 | - | n/a |
+| `public RexxAndJava$RAJBean(String, Object)` | constructor | 6307 | - | 0 |
+| `public Object getName()` | method | 6321 | - | 11 |
+| `public Object getJavaObject()` | method | 6325 | - | 0 |
+| `public int getRefCount()` | method | 6329 | - | 0 |
+| `public String toString()` | method | 6333 | - | n/a |
 
 #### `org.rexxla.bsf.engines.rexx.RexxAndJava$SyncPutGet` (class)
 
-Source: `bsf4oorexx.dev/source_java/RexxAndJava.java`:6008; class Javadoc: yes.
+Source: `bsf4oorexx.dev/source_java/RexxAndJava.java`:6010; class Javadoc: yes.
 
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
