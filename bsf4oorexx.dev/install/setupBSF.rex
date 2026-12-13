@@ -638,9 +638,15 @@ do
 
 */
    tmpLibPath='[ "$OOREXX_LIB_HOME" = "" ] && TMP_LIB_PATH=$BSF4OOREXX_HOME  || TMP_LIB_PATH=$BSF4OOREXX_HOME:$OOREXX_LIB_HOME' || .endofLine || -
-              'TMP_LIB_PATH=$TMP_LIB_PATH:'j.java.library.path
+              'JAVA_LIB_PATH='j.java.library.path  -- only for java.library.path, not for LD_LIBRARY_PATH (see below)
 
    -- tmpLibPath=tmpLibPath":"j.java.library.path  -- append the existing Java library path
+      -- 2026-12-04: Java's library path (system folders like /lib/x86_64-linux-gnu) goes into
+      --             -Djava.library.path only, not into [DY]LD_LIBRARY_PATH: programs started from
+      --             Java inherit LD_LIBRARY_PATH, which takes precedence over their own RUNPATH; on
+      --             Ubuntu/Debian LibreOffice's soffice.bin then loads the system's UNO libraries
+      --             instead of its own and cannot start ("libreglo.so: cannot open shared object
+      --             file"), so UNO.connect() waits 5 minutes per attempt (installOOo.sh "hangs")
 
    tmpArr=.array~new
       -- if [DY]LD_LIBRARY_PATH exists, PREpend it (the user expects LD_LIBRARY_PATH to be used first)
@@ -1549,7 +1555,7 @@ create_REXXJ_Script: procedure expose j. cmd. path.
 
   if cmd.eIsUnix=1 then
   do
-     tmpStr1=tmpStr1 || "$"cmd.eLDlibPath || cmd.eQuote
+     tmpStr1=tmpStr1 || "$"cmd.eLDlibPath":$JAVA_LIB_PATH" || cmd.eQuote
   end
   else   -- windows
   do

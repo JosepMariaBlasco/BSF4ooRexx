@@ -168,6 +168,12 @@ do
    cmd.ePath.sep=":"
 end
                                  /* paths to Java and desired bin-dir given?  */
+parse source . . noOfficeFile   -- 2026-12-04: no office support while noOffice.txt is next to this program
+noOfficeFile = filespec("location", noOfficeFile)"noOffice.txt"   -- (installBSF4ooRexx.rex -nooffice, or
+if SysFileExists(noOfficeFile) then do                            -- the office cannot start)
+   say "setupOOo.rex: no LibreOffice/OpenOffice support, see" noOfficeFile
+   exit -1
+end
 parse arg path2OOo               /* get path to OpenOffice.org */
 hive=""                    -- relevant for Windows registry
 
