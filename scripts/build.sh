@@ -1,25 +1,31 @@
 #!/usr/bin/env bash
 # -----------------------------------------------------------------------------
-# scripts/build.sh -- build BSF4ooRexx 850 on Linux (x86_64) from this tree.
+# scripts/build.sh -- build BSF4ooRexx 850 from this tree, on Linux, macOS
+# or Windows (Git Bash with MSVC's environment: see scripts/platform.sh).
 #
 # The upstream build is a set of Windows batch files (compile_all.cmd,
 # bsf4oorexx.dev/cmpj.cmd, bsf4oorexx.dev/source_cc/Makefile-64-linux,
-# createDistributionForBSF4ooRexx8.cmd). This script does the same steps on
-# Linux, without changing any file of the imported tree: everything goes
-# to build/ (ignored by git).
+# createDistributionForBSF4ooRexx8.cmd). This script does the same steps,
+# without changing any file of the imported tree: everything goes to build/
+# (ignored by git). The JNI library is compiled as the Makefiles of
+# source_cc/ do: Makefile-64-linux (g++), Makefile-all-macosx (clang++, the
+# architecture of the machine), Makefile-64-windows (cl, with the release
+# flags and BSF4ooRexx-64.def).
 #
 # Usage:  scripts/build.sh [all|java|native|dist|clean]     (default: all)
 #
-# Needs:  a JDK >= 9 (javac --release 8), g++, make-free; curl and sha1sum
-#         for the dependencies from Maven Central; ooRexx 5.x installed
-#         (headers and librexx/librexxapi; default prefix /usr/local, or
+# Needs:  a JDK >= 9 (javac --release 8), a C++ compiler (g++, clang++,
+#         cl), make-free; curl for the dependencies from Maven Central;
+#         ooRexx 5.x installed (headers and librexx/librexxapi, or rexx.lib
+#         and rexxapi.lib in api/ on Windows; default: where rexx is, or
 #         set OOREXX_HOME).
 #
 # Output:
 #   build/classes/                     compiled classes
 #   build/bsf4ooRexx-v850-dev-bin.jar  the jar (same layout as the
 #                                      published bsf4ooRexx-v850-*-bin.jar)
-#   build/lib/libBSF4ooRexx850.so      the JNI library
+#   build/lib/libBSF4ooRexx850.so      the JNI library (.dylib on macOS,
+#                                      BSF4ooRexx850.dll on Windows)
 #   build/dist/                        a runnable layout: Rexx packages,
 #                                      jar, library, and env.sh to source
 #
@@ -38,6 +44,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=platform.sh
+. "$ROOT/scripts/platform.sh"
 DEV="$ROOT/bsf4oorexx.dev"
 OUT="${BUILD_DIR:-$ROOT/build}"
 DEPS="$OUT/deps"
@@ -45,8 +53,18 @@ CLASSES="$OUT/classes"
 JAR="$OUT/bsf4ooRexx-v850-dev-bin.jar"
 
 : "${JAVA_HOME:=$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}"
-export JAVA_HOME
-OOREXX_HOME="${OOREXX_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v rexx)")")")}"
+JAVA_HOME="$(nat "$JAVA_HOME")"; export JAVA_HOME
+if [ -z "${OOREXX_HOME:-}" ]; then
+  OOREXX_HOME="$(dirname "$(readlink -f "$(command -v rexx)")")"
+  [ "$OS" = windows ] || OOREXX_HOME="$(dirname "$OOREXX_HOME")"
+fi
+OOREXX_HOME="$(nat "$OOREXX_HOME")"
+# The installer's layout (Windows) or the usual one
+if [ -f "$OOREXX_HOME/api/oorexxapi.h" ]; then
+  OOREXX_INC="$OOREXX_HOME/api"; OOREXX_LIB="$OOREXX_HOME/api"; OOREXX_BIN="$OOREXX_HOME"
+else
+  OOREXX_INC="$OOREXX_HOME/include"; OOREXX_LIB="$OOREXX_HOME/lib"; OOREXX_BIN="$OOREXX_HOME/bin"
+fi
 
 JAVAC=("$JAVA_HOME/bin/javac" --release 8 -encoding ISO-8859-1 -nowarn -Xlint:none -XDsuppressNotes)
 
@@ -66,7 +84,7 @@ DEPS_LIST=(
 # every failure is retried (curl's own --retry does not retry a 404).
 fetch() {
   local url="$1" out="$2" tries="${FETCH_TRIES:-6}" n=1
-  until curl -fsSL -o "$out" "$url"; do
+  until curl -fsSL -o "$(nat "$out")" "$url"; do
     if [ "$n" -ge "$tries" ]; then
       echo "   cannot fetch $url ($n attempts)" >&2
       return 1
@@ -86,7 +104,8 @@ fetch_deps() {
     if [ ! -s "$f" ]; then
       fetch "$MAVEN/$p" "$f.tmp"
       fetch "$MAVEN/$p.sha1" "$f.sha1.tmp"
-      echo "$(cut -c1-40 "$f.sha1.tmp")  $f.tmp" | sha1sum -c --quiet -
+      [ "$(cut -c1-40 "$f.sha1.tmp")" = "$(sha1 "$f.tmp")" ] \
+        || { echo "   $(basename "$p"): SHA-1 does not match" >&2; exit 1; }
       rm -f "$f.sha1.tmp"
       mv "$f.tmp" "$f"
     fi
@@ -94,7 +113,6 @@ fetch_deps() {
   done
 }
 
-cp_of() { local IFS=:; echo "$*"; }
 
 # ---------------------------------------------------------------- java
 build_java() {
@@ -104,8 +122,9 @@ build_java() {
   local lists="$OUT/javac-lists"; rm -rf "$lists"; mkdir -p "$lists"
 
   local CP
-  CP=$(cp_of "$CLASSES" "$ROOT/jars/Xalan/xalan.jar" "$ROOT/jars/Xalan/xercesImpl.jar" \
-             "$ROOT/jars/Xalan/junit.jar" "$DEPS"/*.jar)
+  CP=$(natlist "$CLASSES" "$ROOT/jars/Xalan/xalan.jar" "$ROOT/jars/Xalan/xercesImpl.jar" \
+               "$ROOT/jars/Xalan/junit.jar" "$DEPS"/*.jar)
+  local C; C="$(nat "$CLASSES")"
 
   # 1. Precompiled classes committed to the tree (byte-identical to the ones
   #    in the published bsf4ooRexx-v850-20260326-bin.jar), for third-party
@@ -114,8 +133,8 @@ build_java() {
   #    the JSP/servlet API) are not available here.
   ( cd "$ROOT"
     find org/codehaus org/apache/bsf/engines/jacl org/apache/bsf/engines/jython \
-         org/apache/bsf/engines/netrexx org/apache/taglibs/bsf -name '*.class' \
-      -exec cp --parents {} "$CLASSES/" \; )
+         org/apache/bsf/engines/netrexx org/apache/taglibs/bsf -name '*.class' ) \
+    | copy_tree "$ROOT" "$CLASSES"
   echo "   copied precompiled: org/codehaus (Janino), bsf engines/{jacl,jython,netrexx}, taglibs/bsf"
 
   # 2. Apache BSF (Rony's patched copy of BSF 2.4), from the repository root.
@@ -127,7 +146,7 @@ build_java() {
       | grep -v -E '^org/apache/bsf/engines/(jacl|jython|netrexx)/' \
       | grep -v -E '^org/apache/bsf/util/event/rgf/' \
       | sort > "$lists/apache-bsf.txt" )
-  ( cd "$ROOT" && "${JAVAC[@]}" -cp "$CP" -d "$CLASSES" @"$lists/apache-bsf.txt" )
+  ( cd "$ROOT" && "${JAVAC[@]}" -cp "$CP" -d "$C" @"$(nat "$lists/apache-bsf.txt")" )
   echo "   org/apache/bsf: $(wc -l < "$lists/apache-bsf.txt") files"
 
   # 3. The BSF4ooRexx Java side. The master copies live in
@@ -135,8 +154,8 @@ build_java() {
   #    them into org/...; the copies under org/rexxla in this tree are partial
   #    and older). RexxDispatcher is package org.rexxla.bsf; JavaDrawingHandler
   #    is org.oorexx.handlers.jdor; everything else org.rexxla.bsf.engines.rexx.
-  ls "$DEV"/source_java/*.java | sort > "$lists/source_java.txt"
-  "${JAVAC[@]}" -cp "$CP" -d "$CLASSES" @"$lists/source_java.txt"
+  ( cd "$DEV/source_java" && ls ./*.java | sort ) > "$lists/source_java.txt"
+  ( cd "$DEV/source_java" && "${JAVAC[@]}" -cp "$CP" -d "$C" @"$(nat "$lists/source_java.txt")" )
   echo "   bsf4oorexx.dev/source_java: $(wc -l < "$lists/source_java.txt") files"
 
   # 4. org/oorexx (datergf, misc, uno), against LibreOffice's UNO jar.
@@ -144,9 +163,9 @@ build_java() {
   #    published jar carries their classes in that directory, so they are
   #    compiled apart and put there.
   ( cd "$ROOT" && find org/oorexx -name '*.java' ! -path '*/datergf/test/*' | sort > "$lists/oorexx.txt" )
-  ( cd "$ROOT" && "${JAVAC[@]}" -cp "$CP" -d "$CLASSES" @"$lists/oorexx.txt" )
+  ( cd "$ROOT" && "${JAVAC[@]}" -cp "$CP" -d "$C" @"$(nat "$lists/oorexx.txt")" )
   mkdir -p "$CLASSES/org/oorexx/datergf/test"
-  "${JAVAC[@]}" -cp "$CP" -d "$CLASSES/org/oorexx/datergf/test" "$ROOT"/org/oorexx/datergf/test/*.java
+  ( cd "$ROOT/org/oorexx/datergf/test" && "${JAVAC[@]}" -cp "$CP" -d "$C/org/oorexx/datergf/test" ./*.java )
   echo "   org/oorexx: $(( $(wc -l < "$lists/oorexx.txt") + $(ls "$ROOT"/org/oorexx/datergf/test/*.java | wc -l) )) files"
 
   # 5. Resources: as createDistributionForBSF4ooRexx8.cmd does (jar the
@@ -156,46 +175,76 @@ build_java() {
   cp -r "$ROOT/META-INF/services" "$CLASSES/META-INF/"
   ( cd "$ROOT" && find org/apache/bsf org/apache/taglibs org/codehaus org/rexxla org/oorexx -type f \
       ! -name '*.java' ! -name '*.class' ! -name '*.txt' ! -name '*.cmd' ! -name '*~' \
-      ! -path '*bkp*' ! -path '*tmp*' ! -path '*.idea*' ! -name 'bin.iml' \
-      -exec cp --parents {} "$CLASSES/" \; )
+      ! -path '*bkp*' ! -path '*tmp*' ! -path '*.idea*' ! -name 'bin.iml' ) \
+    | copy_tree "$ROOT" "$CLASSES"
   cp "$ROOT"/Apache_LICENSE_2.0.txt "$ROOT"/janino_LICENSE.TXT \
      "$ROOT"/jni4net-MIT-LICENSE.txt "$ROOT"/xdg-utils_freedesktop_org_LICENSE.txt "$CLASSES/"
   # NOTICE.txt, which the published jar has, is not in the SVN repository.
 
   log "jar -> $JAR"
   rm -f "$JAR"
-  ( cd "$CLASSES" && "$JAVA_HOME/bin/jar" --create --file "$JAR" --no-manifest . )
-  echo "   $(unzip -l "$JAR" | tail -1 | awk '{print $2}') entries"
+  ( cd "$CLASSES" && "$JAVA_HOME/bin/jar" --create --file "$(nat "$JAR")" --no-manifest . )
+  echo "   $("$JAVA_HOME/bin/jar" --list --file "$(nat "$JAR")" | wc -l | tr -d ' ') entries"
 }
 
 # ---------------------------------------------------------------- native
 build_native() {
-  log "JNI library -> $OUT/lib/libBSF4ooRexx850.so (ooRexx at $OOREXX_HOME)"
+  log "JNI library -> $OUT/lib/$BSFLIB (ooRexx at $OOREXX_HOME)"
   mkdir -p "$OUT/lib" "$OUT/obj"
-  local SRC="$DEV/source_cc"
-  # Flags as in source_cc/Makefile-64-linux (gcc compiling a .cc with
-  # -D__cplusplus; here g++, which defines __cplusplus itself).
-  g++ -fPIC -c -O3 -DUNIX -m64 -DBSF4REXX_64_BIT -DUSE_OREXX \
-      -I"$SRC" -I"$OOREXX_HOME/include" \
-      -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
-      -o "$OUT/obj/BSF4ooRexx850-64-amd64.o" "$SRC/BSF4ooRexx.cc" \
-      2> "$OUT/obj/compile-warnings.txt" || { cat "$OUT/obj/compile-warnings.txt"; exit 1; }
-  echo "   compiler warnings: $(grep -c 'warning:' "$OUT/obj/compile-warnings.txt" || true) (build/obj/compile-warnings.txt)"
-  # RPATH as in the Makefile ($ORIGIN first; RPATH, not RUNPATH).
-  g++ -shared -rdynamic \
-      -Wl,--disable-new-dtags,-soname,libBSF4ooRexx850.so \
-      -Wl,-rpath,'$ORIGIN':'$ORIGIN/../lib':/usr/local/lib64:/usr/lib64:/usr/local/lib:/usr/lib:/opt/ooRexx/lib \
-      -o "$OUT/lib/libBSF4ooRexx850.so" "$OUT/obj/BSF4ooRexx850-64-amd64.o" \
-      -L"$OOREXX_HOME/lib" -lrexx -lrexxapi -lpthread -lm
+  local SRC="$DEV/source_cc" W="$OUT/obj/compile-warnings.txt"
+  case "$OS" in
+  linux)
+    # Flags as in source_cc/Makefile-64-linux (gcc compiling a .cc with
+    # -D__cplusplus; here g++, which defines __cplusplus itself).
+    g++ -fPIC -c -O3 -DUNIX -m64 -DBSF4REXX_64_BIT -DUSE_OREXX \
+        -I"$SRC" -I"$OOREXX_INC" \
+        -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+        -o "$OUT/obj/BSF4ooRexx850-64-amd64.o" "$SRC/BSF4ooRexx.cc" \
+        2> "$W" || { cat "$W"; exit 1; }
+    # RPATH as in the Makefile ($ORIGIN first; RPATH, not RUNPATH).
+    g++ -shared -rdynamic \
+        -Wl,--disable-new-dtags,-soname,libBSF4ooRexx850.so \
+        -Wl,-rpath,'$ORIGIN':'$ORIGIN/../lib':/usr/local/lib64:/usr/lib64:/usr/local/lib:/usr/lib:/opt/ooRexx/lib \
+        -o "$OUT/lib/$BSFLIB" "$OUT/obj/BSF4ooRexx850-64-amd64.o" \
+        -L"$OOREXX_LIB" -lrexx -lrexxapi -lpthread -lm ;;
+  macos)
+    # As source_cc/Makefile-all-macosx, for the machine's own architecture
+    # (the Makefile builds x86_64 and arm64 and joins them with lipo), with
+    # its rpaths, and this ooRexx's lib directory after them.
+    local arch; arch="$(uname -m)"
+    clang++ -c -fPIC -O3 -arch "$arch" -DUSE_OREXX -DUNIX -DBSF4REXX_64_BIT \
+        -I"$SRC" -I"$OOREXX_INC" \
+        -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/darwin" \
+        -o "$OUT/obj/BSF4ooRexx850-64-$arch.o" "$SRC/BSF4ooRexx.cc" \
+        2> "$W" || { cat "$W"; exit 1; }
+    clang++ -dynamiclib -shared -arch "$arch" -o "$OUT/lib/$BSFLIB" "$OUT/obj/BSF4ooRexx850-64-$arch.o" \
+        -L"$OOREXX_LIB" -lrexx -lrexxapi \
+        -Wl,-rpath,@loader_path -Wl,-rpath,@loader_path/../lib -Wl,-rpath,/usr/local/lib \
+        -Wl,-rpath,/opt/ooRexx/lib -Wl,-rpath,/Library/Frameworks/ooRexx.framework/Libraries \
+        -Wl,-rpath,"$OOREXX_LIB" -install_name "@rpath/$BSFLIB" ;;
+  windows)
+    # The release flags of source_cc/Makefile-64-windows (without /FAcs, the
+    # assembly listing), and its BSF4ooRexx-64.def. cl links too: Git Bash
+    # has a link command of its own.
+    ( cd "$OUT/obj" &&
+      cl -nologo -EHsc -O2 -Gr -Gs -MT -W3 -D_CRT_SECURE_NO_DEPRECATE -D_CRT_NONSTDC_NO_DEPRECATE \
+         -DWINDOWS -DBSF4REXX_64_BIT \
+         -I"$(nat "$SRC")" -I"$OOREXX_INC" -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/win32" \
+         -LD -Fe"$(nat "$OUT/lib/$BSFLIB")" "$(nat "$SRC/BSF4ooRexx.cc")" \
+         -link -nologo -DEF:"$(nat "$SRC/BSF4ooRexx-64.def")" \
+         -LIBPATH:"$OOREXX_LIB" rexx.lib rexxapi.lib user32.lib ) > "$W" 2>&1 \
+      || { cat "$W"; exit 1; } ;;
+  esac
+  echo "   compiler warnings: $(grep -c -i 'warning' "$W" || true) (build/obj/compile-warnings.txt)"
 
   # The JNI headers in source_cc/ are committed; regenerate them from the
   # Java classes and report any difference (javac -h).
   if [ -d "$CLASSES" ]; then
     local H="$OUT/jni-headers"; rm -rf "$H"; mkdir -p "$H"
-    "${JAVAC[@]}" -cp "$CLASSES" -h "$H" -d "$OUT/obj/h-classes" \
-       "$DEV/source_java/RexxAndJava.java" "$DEV/source_java/RexxCleanupRef.java" 2>/dev/null || true
+    ( cd "$DEV/source_java" && "${JAVAC[@]}" -cp "$(nat "$CLASSES")" -h "$(nat "$H")" -d "$(nat "$OUT/obj/h-classes")" \
+       RexxAndJava.java RexxCleanupRef.java 2>/dev/null ) || true
     for h in "$H"/*.h; do
-      if diff -q <(tr -d '\r' < "$SRC/$(basename "$h")") "$h" >/dev/null 2>&1; then
+      if diff -q <(tr -d '\r' < "$SRC/$(basename "$h")") <(tr -d '\r' < "$h") >/dev/null 2>&1; then
         echo "   $(basename "$h"): same as committed"
       else
         echo "   $(basename "$h"): DIFFERS from committed (see build/jni-headers/)"
@@ -211,23 +260,33 @@ build_dist() {
   rm -rf "$D"; mkdir -p "$D"
   cp "$DEV"/bin/*.CLS "$DEV"/bin/*.cls "$DEV"/bin/*.rex "$DEV"/bin/*.rxo "$DEV"/bin/*.RXO "$D/" 2>/dev/null || true
   cp "$JAR" "$D/"
-  cp "$OUT/lib/libBSF4ooRexx850.so" "$D/"
-  cat > "$D/env.sh" <<EOF
-# source this file: . build/dist/env.sh
-export JAVA_HOME="$JAVA_HOME"
-export BSF4OOREXX_DIST="$D"
-export PATH="$D:$OOREXX_HOME/bin:\$PATH"
-export OOREXX_HOME="$OOREXX_HOME"
-export LD_LIBRARY_PATH="$D:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib\${LD_LIBRARY_PATH:+:\$LD_LIBRARY_PATH}"
-export CLASSPATH="$D/$(basename "$JAR")\${CLASSPATH:+:\$CLASSPATH}"
-EOF
-  cat > "$D/rexxj.sh" <<'EOF'
+  cp "$OUT/lib/$BSFLIB" "$D/"
+  # env.sh: PATH finds rexx and BSF.CLS; the loader's variable finds the JNI
+  # library and librexx; JAVA_HOME is where the library looks for the JVM
+  # (Rexx-first); BSF_LIBPATH is java.library.path for Java-first; CLASSPATH
+  # is the jar. On Windows, JAVA_HOME and CLASSPATH are read by Windows
+  # programs, so they are in Windows' form.
+  {
+    echo "# source this file: . build/dist/env.sh"
+    echo "export JAVA_HOME=\"$JAVA_HOME\""
+    echo "export BSF4OOREXX_DIST=\"$D\""
+    echo "export OOREXX_HOME=\"$OOREXX_HOME\""
+    if [ "$OS" = windows ]; then
+      echo "export PATH=\"$D:$(cygpath -u "$OOREXX_BIN"):\$PATH\""
+    else
+      echo "export PATH=\"$D:$OOREXX_BIN:\$PATH\""
+      echo "export $LIBVAR=\"$D:$OOREXX_LIB:$JAVA_HOME/lib/server:$JAVA_HOME/lib\${$LIBVAR:+:\$$LIBVAR}\""
+    fi
+    echo "export BSF_LIBPATH=\"$(natlist "$D" "$OOREXX_LIB")\""
+    echo "export CLASSPATH=\"$(nat "$D/$(basename "$JAR")")\${CLASSPATH:+$PSEP\$CLASSPATH}\""
+  } > "$D/env.sh"
+  cat > "$D/rexxj.sh" <<'EOS'
 #!/bin/sh
 # Java-first start: java runs org.rexxla.bsf.RexxDispatcher, which starts Rexx.
 . "$(dirname "$0")/env.sh"
 exec "$JAVA_HOME/bin/java" --enable-native-access=ALL-UNNAMED \
-     -Djava.library.path="$LD_LIBRARY_PATH" -cp "$CLASSPATH" org.rexxla.bsf.RexxDispatcher "$@"
-EOF
+     -Djava.library.path="$BSF_LIBPATH" -cp "$CLASSPATH" org.rexxla.bsf.RexxDispatcher "$@"
+EOS
   chmod +x "$D/rexxj.sh"
   echo "   . $D/env.sh ; rexx yourProgram.rex   (Rexx-first)"
   echo "   $D/rexxj.sh yourProgram.rex          (Java-first)"
@@ -238,17 +297,18 @@ smoke() {
   # shellcheck disable=SC1091
   . "$OUT/dist/env.sh"
   local t="$OUT/smoke.rex"
-  cat > "$t" <<'EOF'
+  cat > "$t" <<'EOS'
 s = .bsf~new("java.lang.String", "Hello from Java")
 say s~toUpperCase
 say "java.version:" .bsf4rexx~system.class~getProperty("java.version")
 say "BSF4ooRexx:" .bsf4rexx~version
 ::requires "BSF.CLS"
-EOF
-  echo "   Rexx-first (rexx loads libBSF4ooRexx850.so, which loads the JVM):"
-  ( cd "$OUT/dist" && rexx "$t" )
+EOS
+  echo "   Rexx-first (rexx loads the JNI library, which loads the JVM):"
+  ( cd "$OUT/dist" && rexx "$(nat "$t")" )
   echo "   Java-first (java runs org.rexxla.bsf.RexxDispatcher):"
-  "$OUT/dist/rexxj.sh" "$t" 2>&1 | grep -v '^Picked up JAVA_TOOL_OPTIONS'
+  "$OUT/dist/rexxj.sh" "$(nat "$t")" 2>&1 | grep -v '^Picked up JAVA_TOOL_OPTIONS'
+  if [ "$OS" = windows ]; then taskkill /F /IM rxapi.exe > /dev/null 2>&1 || true; fi
 }
 
 case "${1:-all}" in

@@ -18,16 +18,24 @@
 #                   that the bundled copy lacks.
 #   --framework bundled  testUnits/ooRexxUnit/ (an old copy, ooTest 4.0.0)
 #   --legacy-lib-name    also offer the library as libBSF4ooRexx.so (a symlink
-#                   in build/tests/): two groups still load it by its pre-850
-#                   name (rxFuncAdd "BsfLoadFuncs", "BSF4ooRexx", ...)
+#                   in build/tests/; libBSF4ooRexx.dylib on macOS, a copy
+#                   named BSF4ooRexx.dll on Windows): two groups still load
+#                   it by its pre-850 name (rxFuncAdd "BsfLoadFuncs",
+#                   "BSF4ooRexx", ...)
 #   GROUP-PATTERN   an extended regex; only the groups whose path matches run
 #
 # Environment: TEST_TIMEOUT (seconds per group, default 180), OOTEST_REV;
+#   TEST_SKIP: an extended regex; the groups whose path matches are not
+#   run, and are listed as "skipped" (they do not make the exit status 1);
+
 #   TEST_JAVA_HOME: run the tests on another JVM than the one of the build
 #   (for instance a Java 8 JRE); its libjvm.so directory is put first on
 #   LD_LIBRARY_PATH, instead of the build JDK's (on Java 8 that is
 #   jre/lib/amd64/server, which the library's own JAVA_HOME lookup does not
 #   try: it tries lib/server and jre/lib/server).
+#
+# Linux, macOS and Windows (Git Bash: see scripts/platform.sh). On macOS it
+# needs GNU timeout (gtimeout, from Homebrew's coreutils).
 #
 # The test tree is copied to build/tests/<display>-<framework>/ (the imported tree is not
 # touched); the Java helper classes of the tests are recompiled there with
@@ -46,10 +54,13 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=platform.sh
+. "$ROOT/scripts/platform.sh"
+[ -n "$TIMEOUT" ] || { echo "no GNU timeout (on macOS: brew install coreutils)"; exit 1; }
 OUT="${BUILD_DIR:-$ROOT/build}"
 MODE=xvfb; command -v xvfb-run >/dev/null || MODE=none
 PATTERN='.'
-TIMEOUT="${TEST_TIMEOUT:-180}"
+LIMIT="${TEST_TIMEOUT:-180}"
 FRAMEWORK=svn
 LEGACY=0
 OOTEST_REV="${OOTEST_REV:-HEAD}"
@@ -70,17 +81,27 @@ done
 unset JAVA_TOOL_OPTIONS   # the tests need no network; keeps the logs clean
 JAVAC="$JAVA_HOME/bin/javac"   # the build's JDK compiles the test helpers (--release 8)
 if [ -n "${TEST_JAVA_HOME:-}" ]; then
-  export JAVA_HOME="$TEST_JAVA_HOME"
+  JAVA_HOME="$(nat "$TEST_JAVA_HOME")"; export JAVA_HOME
   # not the build JDK's directories: a mixed path makes the JVM fail to start
-  export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
+  if [ "$OS" = linux ]; then
+    export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
+  fi
 fi
 JVERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | head -1)
 
 T="$OUT/tests/$MODE-$FRAMEWORK$([ "$LEGACY" = 1 ] && echo -legacylib)$([ -n "${TEST_JAVA_HOME:-}" ] && echo "-$(basename "$TEST_JAVA_HOME")")"
 rm -rf "$T"; mkdir -p "$T/logs"
 if [ "$LEGACY" = 1 ]; then
-  mkdir -p "$T/lib" && ln -s "$OUT/dist/libBSF4ooRexx850.so" "$T/lib/libBSF4ooRexx.so"
-  export LD_LIBRARY_PATH="$T/lib:$LD_LIBRARY_PATH"
+  mkdir -p "$T/lib"
+  case "$OS" in
+    linux)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.so" ;;
+    macos)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.dylib" ;;
+    # Not on Windows: a copy under another name is a second module, with
+    # its own state ("No JVM available for this Rexx interpreter instance");
+    # the two groups that use the old name cannot pass there (TEST_SKIP).
+    windows) echo "--legacy-lib-name: nothing to do on Windows" ;;
+  esac
+  export "$LIBVAR=$T/lib:${!LIBVAR:-}"
 fi
 cp -r "$ROOT/bsf4oorexx.dev/testUnits" "$T/tu"
 TU="$T/tu"
@@ -93,12 +114,12 @@ TU="$T/tu"
   : > "$T/javac.log"
   for d in $(find . -name '*.java' ! -path './java9/*' -exec dirname {} \; | sort -u); do
     ( cd "$d" && "$JAVAC" --release 8 -nowarn -encoding ISO-8859-1 \
-          -cp "$TU/bsf4rexx:.:$CLASSPATH" ./*.java ) >> "$T/javac.log" 2>&1 \
+          -cp "$(natlist "$TU/bsf4rexx" .)$PSEP$CLASSPATH" ./*.java ) >> "$T/javac.log" 2>&1 \
       || { echo "compiling the Java helpers in $d failed:"; cat "$T/javac.log"; exit 1; }
   done ) || exit 1
 
 # "." because each group runs in its own directory (UseTest2, unnamed package)
-export CLASSPATH="$CLASSPATH:$TU/bsf4rexx:."
+export CLASSPATH="$CLASSPATH$PSEP$(natlist "$TU/bsf4rexx" .)"
 
 if [ "$FRAMEWORK" = svn ]; then
   svn_root="https://svn.code.sf.net/p/oorexx/code-0"
@@ -119,7 +140,7 @@ if [ "$FRAMEWORK" = svn ]; then
     base="$svn_root/!svn/bc/$OOTEST_REV/test/trunk"
     for f in testOORexx.rex worker.rex ooTest.frm framework/OOREXXUNIT.CLS \
              framework/FileUtils.cls framework/WinUtils.cls; do
-      curl -fsSL --retry 3 -o "$FW.tmp/$f" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
+      curl -fsSL --retry 3 -o "$(nat "$FW.tmp/$f")" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
     done
     mv "$FW.tmp" "$FW"
   fi
@@ -128,14 +149,16 @@ else
   FW="$TU/ooRexxUnit"
   export PATH="$PATH:$FW"
 fi
-echo "test framework: $FRAMEWORK ($FW); display: $MODE; legacy lib name: $LEGACY; time limit: ${TIMEOUT}s per group"
+echo "test framework: $FRAMEWORK ($FW); display: $MODE; legacy lib name: $LEGACY; time limit: ${LIMIT}s per group"
 echo "JVM: $JVERSION ($JAVA_HOME)"
 
 run_group() {   # $1 = group path relative to $TU
   if [ "$MODE" = xvfb ]; then
-    timeout -k 10 "$TIMEOUT" xvfb-run -a rexx "$FW/testOORexx.rex" -f "$TU/$1"
+    "$TIMEOUT" -k 10 "$LIMIT" xvfb-run -a rexx "$(nat "$FW/testOORexx.rex")" -f "$(nat "$TU/$1")"
   else
-    env -u DISPLAY timeout -k 10 "$TIMEOUT" rexx "$FW/testOORexx.rex" -f "$TU/$1"
+    # not env -u: on macOS /usr/bin/env is protected, and the system drops
+    # DYLD_LIBRARY_PATH from what it starts
+    ( unset DISPLAY; exec "$TIMEOUT" -k 10 "$LIMIT" rexx "$(nat "$FW/testOORexx.rex")" -f "$(nat "$TU/$1")" )
   fi
 }
 
@@ -145,6 +168,11 @@ printf 'group\tstatus\ttests\tassertions\tfailures\terrors\tseconds\n' > "$T/res
 cd "$TU"
 find bsf4rexx -iname '*.testGroup' | sort | grep -E "$PATTERN" | while read -r g; do
   log="$T/logs/$(echo "$g" | sed 's|^bsf4rexx/||; s|/|__|g').log"
+  if [ -n "${TEST_SKIP:-}" ] && echo "$g" | grep -q -E "$TEST_SKIP"; then
+    printf '%s\tskipped\t-\t-\t-\t-\t0\n' "${g#bsf4rexx/}" >> "$T/results.tsv"
+    printf '%-60s %-10s (TEST_SKIP)\n' "${g#bsf4rexx/}" skipped
+    continue
+  fi
   start=$(date +%s)
   ( cd "$(dirname "$g")" && run_group "$g" ) > "$log" 2>&1 < /dev/null
   rc=$?
@@ -169,4 +197,4 @@ awk -F'\t' 'NR>1{n[$2 ~ /^crash/ ? "crash" : $2]++; t+=$3; f+=$5; e+=$6}
   END{printf "groups:"; for (k in n) printf " %s=%d", k, n[k]; printf "\ntests=%d failures=%d errors=%d\n", t, f, e}' "$T/results.tsv"
 
 # exit status: 0 only if every group that ran is ok
-awk -F'\t' 'NR>1 && $2!="ok"{bad=1} END{exit bad}' "$T/results.tsv"
+awk -F'\t' 'NR>1 && $2!="ok" && $2!="skipped"{bad=1} END{exit bad}' "$T/results.tsv"
