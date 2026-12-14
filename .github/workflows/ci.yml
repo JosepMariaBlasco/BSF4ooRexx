@@ -207,8 +207,10 @@ jobs:
         env:
           OOREXX_REV: ${{ needs.oorexx-sources.outputs.level }}
         run: |
-          tar -xzf oorexx-src.tar.gz -C "$RUNNER_TEMP"
-          OOREXX_SRC="$RUNNER_TEMP/oorexx-src" scripts/setup-oorexx.sh "$RUNNER_TEMP/oorexx"
+          # GNU tar in Git Bash takes the D: of D:\a\_temp for a host
+          T="$RUNNER_TEMP"; command -v cygpath > /dev/null && T="$(cygpath -u "$T")"
+          tar -xzf oorexx-src.tar.gz -C "$T"
+          OOREXX_SRC="$T/oorexx-src" scripts/setup-oorexx.sh "$T/oorexx"
 
       - name: Dependencies from Maven Central (cached)
         uses: actions/cache@v5
