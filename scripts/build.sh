@@ -244,7 +244,7 @@ build_native() {
     ( cd "$DEV/source_java" && "${JAVAC[@]}" -cp "$(nat "$CLASSES")" -h "$(nat "$H")" -d "$(nat "$OUT/obj/h-classes")" \
        RexxAndJava.java RexxCleanupRef.java 2>/dev/null ) || true
     for h in "$H"/*.h; do
-      if diff -q <(tr -d '\r' < "$SRC/$(basename "$h")") "$h" >/dev/null 2>&1; then
+      if diff -q <(tr -d '\r' < "$SRC/$(basename "$h")") <(tr -d '\r' < "$h") >/dev/null 2>&1; then
         echo "   $(basename "$h"): same as committed"
       else
         echo "   $(basename "$h"): DIFFERS from committed (see build/jni-headers/)"

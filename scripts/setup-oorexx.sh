@@ -87,7 +87,7 @@ else
   # Before r13703 CMake does not take ORX_BLD_LVL: it is written in too.
   sed -i.bak "s/^set (ORX_BLD_LVL 0)/set (ORX_BLD_LVL $REV)/" "$SRC/CMakeLists.txt" && rm -f "$SRC/CMakeLists.txt.bak"
   GEN=(); [ "$OS" = windows ] && GEN=(-G Ninja)
-  cmake "${GEN[@]}" -S "$(nat "$SRC")" -B "$(nat "$BLD")" -DCMAKE_BUILD_TYPE=Release -DBUILD_DOCS=OFF \
+  cmake ${GEN[@]+"${GEN[@]}"} -S "$(nat "$SRC")" -B "$(nat "$BLD")" -DCMAKE_BUILD_TYPE=Release -DBUILD_DOCS=OFF \
         -DCMAKE_INSTALL_PREFIX="$(nat "$PREFIX")" -DORX_BLD_LVL="$REV" > "$WORK/cmake-r$REV.log" 2>&1 \
     || { tail -30 "$WORK/cmake-r$REV.log"; echo "cmake failed: $WORK/cmake-r$REV.log" >&2; exit 1; }
   cmake --build "$(nat "$BLD")" -j "$NPROC" > "$WORK/make-r$REV.log" 2>&1 \

@@ -25,6 +25,9 @@
 #   GROUP-PATTERN   an extended regex; only the groups whose path matches run
 #
 # Environment: TEST_TIMEOUT (seconds per group, default 180), OOTEST_REV;
+#   TEST_SKIP: an extended regex; the groups whose path matches are not
+#   run, and are listed as "skipped" (they do not make the exit status 1);
+
 #   TEST_JAVA_HOME: run the tests on another JVM than the one of the build
 #   (for instance a Java 8 JRE); its libjvm.so directory is put first on
 #   LD_LIBRARY_PATH, instead of the build JDK's (on Java 8 that is
@@ -93,7 +96,10 @@ if [ "$LEGACY" = 1 ]; then
   case "$OS" in
     linux)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.so" ;;
     macos)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.dylib" ;;
-    windows) cp "$OUT/dist/$BSFLIB" "$T/lib/BSF4ooRexx.dll" ;;
+    # Not on Windows: a copy under another name is a second module, with
+    # its own state ("No JVM available for this Rexx interpreter instance");
+    # the two groups that use the old name cannot pass there (TEST_SKIP).
+    windows) echo "--legacy-lib-name: nothing to do on Windows" ;;
   esac
   export "$LIBVAR=$T/lib:${!LIBVAR:-}"
 fi
@@ -162,6 +168,11 @@ printf 'group\tstatus\ttests\tassertions\tfailures\terrors\tseconds\n' > "$T/res
 cd "$TU"
 find bsf4rexx -iname '*.testGroup' | sort | grep -E "$PATTERN" | while read -r g; do
   log="$T/logs/$(echo "$g" | sed 's|^bsf4rexx/||; s|/|__|g').log"
+  if [ -n "${TEST_SKIP:-}" ] && echo "$g" | grep -q -E "$TEST_SKIP"; then
+    printf '%s\tskipped\t-\t-\t-\t-\t0\n' "${g#bsf4rexx/}" >> "$T/results.tsv"
+    printf '%-60s %-10s (TEST_SKIP)\n' "${g#bsf4rexx/}" skipped
+    continue
+  fi
   start=$(date +%s)
   ( cd "$(dirname "$g")" && run_group "$g" ) > "$log" 2>&1 < /dev/null
   rc=$?
@@ -186,4 +197,4 @@ awk -F'\t' 'NR>1{n[$2 ~ /^crash/ ? "crash" : $2]++; t+=$3; f+=$5; e+=$6}
   END{printf "groups:"; for (k in n) printf " %s=%d", k, n[k]; printf "\ntests=%d failures=%d errors=%d\n", t, f, e}' "$T/results.tsv"
 
 # exit status: 0 only if every group that ran is ok
-awk -F'\t' 'NR>1 && $2!="ok"{bad=1} END{exit bad}' "$T/results.tsv"
+awk -F'\t' 'NR>1 && $2!="ok" && $2!="skipped"{bad=1} END{exit bad}' "$T/results.tsv"

@@ -175,13 +175,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: Windows, os: windows-latest }
-          - { name: macOS,   os: macos-latest }
+          # On Windows the two groups that load the library by its pre-850
+          # name cannot pass: a copy of the DLL under that name is a second
+          # module, with no JVM (scripts/run-tests.sh, --legacy-lib-name).
+          - name: Windows
+            os: windows-latest
+            skip: 'lex/procedural/(201811_strictArg|Bean)\.testGroup'
+          - name: macOS
+            os: macos-latest
+            skip: 
     defaults:
       run:
         shell: bash
     env:
       TEST_TIMEOUT: "60"
+      TEST_SKIP: ${{ matrix.skip }}
       OOTEST_REV: ${{ inputs.ootest_rev || needs.oorexx-sources.outputs.rev }}
     steps:
       - uses: actions/checkout@v5
