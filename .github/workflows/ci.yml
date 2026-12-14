@@ -183,7 +183,7 @@ jobs:
             skip: 'lex/procedural/(201811_strictArg|Bean)\.testGroup'
           - name: macOS
             os: macos-latest
-            skip: 
+            skip: ''
     defaults:
       run:
         shell: bash
