@@ -1,6 +1,7 @@
 # Build BSF4ooRexx 850 and run its ooRexxUnit test groups: on Linux, on
 # Java 21 and on Java 8 (the jar is compiled with javac --release 8); on
-# Windows and macOS, on Java 21. The Windows and macOS jobs build the ooRexx
+# Windows and macOS, on Java 21. On Java 21, also ConcurrencyTest
+# (scripts/run-concurrency-test.sh). The Windows and macOS jobs build the ooRexx
 # that a Linux job exports from SVN (the Windows runners have no svn), all
 # of them the same revision.
 #
@@ -119,6 +120,14 @@ jobs:
           if [ -n "${{ inputs.ootest_rev }}" ]; then export OOTEST_REV="${{ inputs.ootest_rev }}"; fi
           scripts/run-tests.sh --display none --legacy-lib-name
 
+      # Several threads, one javax.script engine each, at the same moment,
+      # in fresh JVMs (docs/additions.md). ConcurrencyTest needs Java 9+.
+      - name: Concurrency (javax.script)
+        if: matrix.java == '21'
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          scripts/run-concurrency-test.sh
+
       - name: Inventory tables up to date
         if: matrix.java == '21'
         run: |
@@ -133,7 +142,9 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-logs-java${{ matrix.java }}
-          path: build/tests/*/
+          path: |
+            build/tests/*/
+            build/concurrency/result.txt
           if-no-files-found: ignore
 
   # main/trunk exported once, for the Windows and macOS jobs: the same
@@ -235,10 +246,15 @@ jobs:
       - name: Tests
         run: scripts/run-tests.sh --display none --legacy-lib-name
 
+      - name: Concurrency (javax.script)
+        run: scripts/run-concurrency-test.sh
+
       - name: Test logs
         if: always()
         uses: actions/upload-artifact@v6
         with:
           name: test-logs-${{ matrix.name }}
-          path: build/tests/*/
+          path: |
+            build/tests/*/
+            build/concurrency/result.txt
           if-no-files-found: ignore
