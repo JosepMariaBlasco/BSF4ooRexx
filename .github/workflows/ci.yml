@@ -1,6 +1,8 @@
-# Build BSF4ooRexx 850 on Linux and run its ooRexxUnit test groups,
-# on Java 21 and on Java 8 (the jar is compiled with javac --release 8).
-# Windows and macOS: not yet (the build scripts are Linux-only for now).
+# Build BSF4ooRexx 850 and run its ooRexxUnit test groups: on Linux, on
+# Java 21 and on Java 8 (the jar is compiled with javac --release 8); on
+# Windows and macOS, on Java 21. The Windows and macOS jobs build the ooRexx
+# that a Linux job exports from SVN (the Windows runners have no svn), all
+# of them the same revision.
 #
 # ooRexx is its trunk, built from SVN by scripts/setup-oorexx.sh, as in a
 # session: the newest revision when the job starts. Nothing is pinned. The
@@ -128,5 +130,102 @@ jobs:
         uses: actions/upload-artifact@v6
         with:
           name: test-logs-java${{ matrix.java }}
+          path: build/tests/*/
+          if-no-files-found: ignore
+
+  # main/trunk exported once, for the Windows and macOS jobs: the same
+  # revision for both, and no svn needed there.
+  oorexx-sources:
+    name: ooRexx sources (for Windows and macOS)
+    runs-on: ubuntu-24.04
+    outputs:
+      level: ${{ steps.export.outputs.level }}
+      rev: ${{ steps.export.outputs.rev }}
+    steps:
+      - name: Export main/trunk
+        id: export
+        env:
+          REV: ${{ inputs.oorexx_rev }}
+          SVN: https://svn.code.sf.net/p/oorexx/code-0
+        run: |
+          set -euo pipefail
+          command -v svn > /dev/null || {
+            sudo apt-get update -q > /dev/null
+            sudo apt-get install -y -q subversion > /dev/null
+          }
+          try() { local n=1; until "$@"; do [ $n -lt 5 ] || return 1; sleep $((n * 10)); n=$((n + 1)); done; }
+          [ -n "$REV" ] || REV=$(try svn info "$SVN" --show-item revision)
+          # the revision a checkout of main/trunk would show: the build level
+          LEVEL=$(try svn info -r "$REV" "$SVN/main/trunk" --show-item last-changed-revision)
+          try svn export -q -r "$REV" "$SVN/main/trunk" oorexx-src
+          tar -czf oorexx-src.tar.gz oorexx-src
+          echo "rev=$REV" >> "$GITHUB_OUTPUT"; echo "level=$LEVEL" >> "$GITHUB_OUTPUT"
+          echo "ooRexx main/trunk at r$REV (build level r$LEVEL)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: oorexx-src
+          path: oorexx-src.tar.gz
+          retention-days: 1
+
+  other:
+    name: ${{ matrix.name }}, Java 21
+    needs: oorexx-sources
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Windows, os: windows-latest }
+          - { name: macOS,   os: macos-latest }
+    defaults:
+      run:
+        shell: bash
+    env:
+      TEST_TIMEOUT: "60"
+      OOTEST_REV: ${{ inputs.ootest_rev || needs.oorexx-sources.outputs.rev }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: oorexx-src
+
+      - name: MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: GNU timeout
+        if: runner.os == 'macOS'
+        run: brew install coreutils > /dev/null
+
+      - name: ooRexx (trunk, the exported revision)
+        env:
+          OOREXX_REV: ${{ needs.oorexx-sources.outputs.level }}
+        run: |
+          tar -xzf oorexx-src.tar.gz -C "$RUNNER_TEMP"
+          OOREXX_SRC="$RUNNER_TEMP/oorexx-src" scripts/setup-oorexx.sh "$RUNNER_TEMP/oorexx"
+
+      - name: Dependencies from Maven Central (cached)
+        uses: actions/cache@v5
+        with:
+          path: build/deps/*.jar
+          key: maven-deps-${{ hashFiles('scripts/build.sh') }}
+
+      - name: Build
+        run: scripts/build.sh
+
+      - name: Tests
+        run: scripts/run-tests.sh --display none --legacy-lib-name
+
+      - name: Test logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: test-logs-${{ matrix.name }}
           path: build/tests/*/
           if-no-files-found: ignore

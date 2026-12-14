@@ -18,8 +18,10 @@
 #                   that the bundled copy lacks.
 #   --framework bundled  testUnits/ooRexxUnit/ (an old copy, ooTest 4.0.0)
 #   --legacy-lib-name    also offer the library as libBSF4ooRexx.so (a symlink
-#                   in build/tests/): two groups still load it by its pre-850
-#                   name (rxFuncAdd "BsfLoadFuncs", "BSF4ooRexx", ...)
+#                   in build/tests/; libBSF4ooRexx.dylib on macOS, a copy
+#                   named BSF4ooRexx.dll on Windows): two groups still load
+#                   it by its pre-850 name (rxFuncAdd "BsfLoadFuncs",
+#                   "BSF4ooRexx", ...)
 #   GROUP-PATTERN   an extended regex; only the groups whose path matches run
 #
 # Environment: TEST_TIMEOUT (seconds per group, default 180), OOTEST_REV;
@@ -28,6 +30,9 @@
 #   LD_LIBRARY_PATH, instead of the build JDK's (on Java 8 that is
 #   jre/lib/amd64/server, which the library's own JAVA_HOME lookup does not
 #   try: it tries lib/server and jre/lib/server).
+#
+# Linux, macOS and Windows (Git Bash: see scripts/platform.sh). On macOS it
+# needs GNU timeout (gtimeout, from Homebrew's coreutils).
 #
 # The test tree is copied to build/tests/<display>-<framework>/ (the imported tree is not
 # touched); the Java helper classes of the tests are recompiled there with
@@ -46,10 +51,13 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=platform.sh
+. "$ROOT/scripts/platform.sh"
+[ -n "$TIMEOUT" ] || { echo "no GNU timeout (on macOS: brew install coreutils)"; exit 1; }
 OUT="${BUILD_DIR:-$ROOT/build}"
 MODE=xvfb; command -v xvfb-run >/dev/null || MODE=none
 PATTERN='.'
-TIMEOUT="${TEST_TIMEOUT:-180}"
+LIMIT="${TEST_TIMEOUT:-180}"
 FRAMEWORK=svn
 LEGACY=0
 OOTEST_REV="${OOTEST_REV:-HEAD}"
@@ -70,17 +78,24 @@ done
 unset JAVA_TOOL_OPTIONS   # the tests need no network; keeps the logs clean
 JAVAC="$JAVA_HOME/bin/javac"   # the build's JDK compiles the test helpers (--release 8)
 if [ -n "${TEST_JAVA_HOME:-}" ]; then
-  export JAVA_HOME="$TEST_JAVA_HOME"
+  JAVA_HOME="$(nat "$TEST_JAVA_HOME")"; export JAVA_HOME
   # not the build JDK's directories: a mixed path makes the JVM fail to start
-  export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
+  if [ "$OS" = linux ]; then
+    export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
+  fi
 fi
 JVERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | head -1)
 
 T="$OUT/tests/$MODE-$FRAMEWORK$([ "$LEGACY" = 1 ] && echo -legacylib)$([ -n "${TEST_JAVA_HOME:-}" ] && echo "-$(basename "$TEST_JAVA_HOME")")"
 rm -rf "$T"; mkdir -p "$T/logs"
 if [ "$LEGACY" = 1 ]; then
-  mkdir -p "$T/lib" && ln -s "$OUT/dist/libBSF4ooRexx850.so" "$T/lib/libBSF4ooRexx.so"
-  export LD_LIBRARY_PATH="$T/lib:$LD_LIBRARY_PATH"
+  mkdir -p "$T/lib"
+  case "$OS" in
+    linux)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.so" ;;
+    macos)   ln -s "$OUT/dist/$BSFLIB" "$T/lib/libBSF4ooRexx.dylib" ;;
+    windows) cp "$OUT/dist/$BSFLIB" "$T/lib/BSF4ooRexx.dll" ;;
+  esac
+  export "$LIBVAR=$T/lib:${!LIBVAR:-}"
 fi
 cp -r "$ROOT/bsf4oorexx.dev/testUnits" "$T/tu"
 TU="$T/tu"
@@ -93,12 +108,12 @@ TU="$T/tu"
   : > "$T/javac.log"
   for d in $(find . -name '*.java' ! -path './java9/*' -exec dirname {} \; | sort -u); do
     ( cd "$d" && "$JAVAC" --release 8 -nowarn -encoding ISO-8859-1 \
-          -cp "$TU/bsf4rexx:.:$CLASSPATH" ./*.java ) >> "$T/javac.log" 2>&1 \
+          -cp "$(natlist "$TU/bsf4rexx" .)$PSEP$CLASSPATH" ./*.java ) >> "$T/javac.log" 2>&1 \
       || { echo "compiling the Java helpers in $d failed:"; cat "$T/javac.log"; exit 1; }
   done ) || exit 1
 
 # "." because each group runs in its own directory (UseTest2, unnamed package)
-export CLASSPATH="$CLASSPATH:$TU/bsf4rexx:."
+export CLASSPATH="$CLASSPATH$PSEP$(natlist "$TU/bsf4rexx" .)"
 
 if [ "$FRAMEWORK" = svn ]; then
   svn_root="https://svn.code.sf.net/p/oorexx/code-0"
@@ -128,14 +143,16 @@ else
   FW="$TU/ooRexxUnit"
   export PATH="$PATH:$FW"
 fi
-echo "test framework: $FRAMEWORK ($FW); display: $MODE; legacy lib name: $LEGACY; time limit: ${TIMEOUT}s per group"
+echo "test framework: $FRAMEWORK ($FW); display: $MODE; legacy lib name: $LEGACY; time limit: ${LIMIT}s per group"
 echo "JVM: $JVERSION ($JAVA_HOME)"
 
 run_group() {   # $1 = group path relative to $TU
   if [ "$MODE" = xvfb ]; then
-    timeout -k 10 "$TIMEOUT" xvfb-run -a rexx "$FW/testOORexx.rex" -f "$TU/$1"
+    "$TIMEOUT" -k 10 "$LIMIT" xvfb-run -a rexx "$(nat "$FW/testOORexx.rex")" -f "$(nat "$TU/$1")"
   else
-    env -u DISPLAY timeout -k 10 "$TIMEOUT" rexx "$FW/testOORexx.rex" -f "$TU/$1"
+    # not env -u: on macOS /usr/bin/env is protected, and the system drops
+    # DYLD_LIBRARY_PATH from what it starts
+    ( unset DISPLAY; exec "$TIMEOUT" -k 10 "$LIMIT" rexx "$(nat "$FW/testOORexx.rex")" -f "$(nat "$TU/$1")" )
   fi
 }
 
