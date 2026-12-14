@@ -60,6 +60,7 @@ if [ -n "${OOREXX_SRC:-}" ]; then
   [ -f "$OOREXX_SRC/CMakeLists.txt" ] || { echo "OOREXX_SRC: no CMakeLists.txt in $OOREXX_SRC" >&2; exit 1; }
   [ -n "${OOREXX_REV:-}" ] || { echo "OOREXX_SRC needs OOREXX_REV" >&2; exit 1; }
 elif ! command -v svn > /dev/null; then
+  [ "$OS" = linux ] || { echo "no svn: install Subversion (macOS: brew install subversion), or use OOREXX_SRC" >&2; exit 1; }
   echo "== installing subversion"
   $SUDO apt-get update -q > /dev/null
   $SUDO apt-get install -y -q subversion > /dev/null

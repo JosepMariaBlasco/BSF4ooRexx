@@ -207,8 +207,8 @@ kept in the repository; `scripts/run-tests.sh` writes them to
 ## To reproduce
 
 The CI (`.github/workflows/ci.yml`) runs the build and the third pass on
-every push, on Java 21 and on Java 8 (with `LANG=C.UTF-8`), Linux only.
-Locally:
+every push: on Linux, on Java 21 and on Java 8 (with `LANG=C.UTF-8`); on
+Windows and macOS, on Java 21 (see *Windows and macOS* below). Locally:
 
 ```sh
 scripts/setup-oorexx.sh                            # ooRexx's trunk, built from SVN, in /usr/local
@@ -225,3 +225,45 @@ the library's own lookup through `JAVA_HOME` tries `lib/server` and
 Java 9 and later keep `libjvm.so`, not Java 8 on Linux; without it,
 Rexx-first start fails with *Java dynamic link/shared library
 "/opt/BSF4ooRexx/libjvm.so" not found*.
+
+## Windows and macOS
+
+*14/12/2026, ooRexx main/trunk r14049 and test/trunk r14049, SVN
+`branches/850` r1135, Temurin 21.0.13; CI run 49271683334.* The same
+scripts, which source [`scripts/platform.sh`](../scripts/platform.sh) for
+what differs between the systems. ooRexx is built from an export that a
+Linux job makes (the Windows runners have no `svn`), so that the three
+systems build the same revision.
+
+| | Groups | Tests | Failures, errors |
+|---|---|---:|---:|
+| Linux (`ubuntu-24.04`), Java 21 and 8 | 78 ok | 1258 | 0 |
+| macOS (`macos-latest`, arm64), Java 21 | 78 ok | 1258 | 0 |
+| Windows (`windows-latest`, MSVC 19.52), Java 21 | 76 ok, 2 skipped | 1237 | 0 |
+
+- **Windows: the two groups that load the library by its pre-850 name**
+  (`lex/procedural/201811_strictArg`, `lex/procedural/Bean`, see
+  *--legacy-lib-name* above) are skipped (`TEST_SKIP`). On Linux and macOS
+  the old name is a symbolic link, and the loader finds the library it has
+  already loaded. On Windows a copy under another name is a second module
+  with its own state: the groups fail with *No JVM available for this Rexx
+  interpreter instance* (run 49267981387).
+- **macOS: `lex/procedural/sleep` `TEST_2`** expects `BSF("sleep", 1)` to
+  take between 0.9 and 1.1 seconds, and failed once (run 49270586638) on a
+  loaded runner; it passed in the next run. A timing test, not a defect.
+- **macOS runners**: once (run 49263715670) GitHub found no `macos-latest`
+  runner in 17 minutes and cancelled the job ("capacity constraints").
+
+On a machine of your own:
+
+```sh
+# macOS (needs GNU timeout and svn: brew install coreutils subversion)
+scripts/setup-oorexx.sh "$HOME/oorexx" && export PATH="$HOME/oorexx/bin:$PATH"
+scripts/build.sh && scripts/run-tests.sh --legacy-lib-name
+
+# Windows: Git Bash started from a "x64 Native Tools Command Prompt", with
+# CMake and Ninja (Visual Studio has both), and an export of main/trunk
+OOREXX_SRC=/c/src/oorexx-trunk OOREXX_REV=NNNNN scripts/setup-oorexx.sh /c/oorexx
+PATH="/c/oorexx:$PATH" scripts/build.sh
+TEST_SKIP='lex/procedural/(201811_strictArg|Bean)\.testGroup' scripts/run-tests.sh
+```
