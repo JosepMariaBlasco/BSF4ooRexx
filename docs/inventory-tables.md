@@ -1482,52 +1482,52 @@ Source: `bsf4oorexx.dev/source_java/RexxRedirectingCommandHandler.java`:40; clas
 
 #### `org.rexxla.bsf.engines.rexx.RexxScriptEngine` (class)
 
-Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:204; class Javadoc: yes.
+Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:211; class Javadoc: yes.
 
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
-| `public static boolean bSupplyBSFExceptionObject` | field | 217 | yes | 0 |
-| `public static boolean bRedirectStandardFiles` | field | 224 | yes | 0 |
-| `public static String strFormatGET` | field | 269 | yes | 0 |
-| `public static String strFormatSET` | field | 274 | yes | 0 |
-| `public static final String dynamicallyRequireBSF` | field | 279 | yes | 0 |
-| `public static boolean bPrependDynamicRequiresStatement` | field | 286 | yes | 0 |
-| `public RexxCompiledScript getCurrentScript()` | method | 260 | yes | 1 |
-| `public void setAddLatestPackageDynamically(boolean)` | method | 302 | yes | 0 |
-| `public boolean getAddLatestPackageDynamically()` | method | 314 | yes | 0 |
-| `public RexxEngine getBsfRexxEngine()` | method | 341 | yes | 0 |
-| `public Object getNil()` | method | 351 | yes | 3 |
-| `public RexxScriptEngine()` | constructor | 929 | yes | 1 |
-| `public javax.script.ScriptEngineFactory getFactory()` | method | 968 | yes | 1 |
-| `public javax.script.Bindings createBindings()` | method | 977 | yes | 0 |
-| `public Object eval(java.io.Reader, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1000 | yes | 2 |
-| `public Object eval(String, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1029 | yes | 2 |
-| `public javax.script.CompiledScript compile(java.io.Reader) throws javax.script.ScriptException` | method | 1087 | yes | 5 |
-| `public javax.script.CompiledScript compile(String) throws javax.script.ScriptException` | method | 1095 | - | 5 |
-| `public <T> T getInterface(Class<T>)` | method | 1405 | yes | 1 |
-| `public <T> T getInterface(Object, Class<T>)` | method | 1440 | yes | 1 |
-| `public Object invokeFunction(String, Object...) throws javax.script.ScriptException, NoSuchMethodException` | method | 1520 | yes | 1 |
-| `public Object invokeMethod(Object, String, Object...) throws javax.script.ScriptException, NoSuchMethodException` | method | 1559 | yes | 1 |
-| `public static void dumpScriptContext(javax.script.ScriptContext)` | method | 1034 | - | 0 |
-| `public static String getGMTFormattedDate4Filename()` | method | 1637 | yes | 0 |
+| `public static boolean bSupplyBSFExceptionObject` | field | 224 | yes | 0 |
+| `public static boolean bRedirectStandardFiles` | field | 231 | yes | 0 |
+| `public static String strFormatGET` | field | 276 | yes | 0 |
+| `public static String strFormatSET` | field | 281 | yes | 0 |
+| `public static final String dynamicallyRequireBSF` | field | 286 | yes | 0 |
+| `public static boolean bPrependDynamicRequiresStatement` | field | 293 | yes | 0 |
+| `public RexxCompiledScript getCurrentScript()` | method | 267 | yes | 1 |
+| `public void setAddLatestPackageDynamically(boolean)` | method | 309 | yes | 0 |
+| `public boolean getAddLatestPackageDynamically()` | method | 321 | yes | 0 |
+| `public RexxEngine getBsfRexxEngine()` | method | 358 | yes | 0 |
+| `public Object getNil()` | method | 368 | yes | 3 |
+| `public RexxScriptEngine()` | constructor | 946 | yes | 1 |
+| `public javax.script.ScriptEngineFactory getFactory()` | method | 985 | yes | 1 |
+| `public javax.script.Bindings createBindings()` | method | 994 | yes | 0 |
+| `public Object eval(java.io.Reader, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1017 | yes | 2 |
+| `public Object eval(String, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1046 | yes | 2 |
+| `public javax.script.CompiledScript compile(java.io.Reader) throws javax.script.ScriptException` | method | 1104 | yes | 5 |
+| `public javax.script.CompiledScript compile(String) throws javax.script.ScriptException` | method | 1112 | - | 5 |
+| `public <T> T getInterface(Class<T>)` | method | 1422 | yes | 1 |
+| `public <T> T getInterface(Object, Class<T>)` | method | 1457 | yes | 1 |
+| `public Object invokeFunction(String, Object...) throws javax.script.ScriptException, NoSuchMethodException` | method | 1537 | yes | 1 |
+| `public Object invokeMethod(Object, String, Object...) throws javax.script.ScriptException, NoSuchMethodException` | method | 1576 | yes | 1 |
+| `public static void dumpScriptContext(javax.script.ScriptContext)` | method | 1051 | - | 0 |
+| `public static String getGMTFormattedDate4Filename()` | method | 1654 | yes | 0 |
 
 #### `org.rexxla.bsf.engines.rexx.RexxScriptEngine$RexxAnnotation` (class)
 
-Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:1805; class Javadoc: yes.
+Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:1827; class Javadoc: yes.
 
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
-| `public String toString()` | method | 2120 | yes | n/a |
+| `public String toString()` | method | 2142 | yes | n/a |
 
 #### `org.rexxla.bsf.engines.rexx.RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum` (class)
 
-Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:1811; class Javadoc: yes.
+Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:1833; class Javadoc: yes.
 
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
-| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum SHOWSOURCE` | field | 1813 | - | 0 |
-| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum GET` | field | 1814 | - | n/a |
-| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum SET` | field | 1180 | - | n/a |
+| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum SHOWSOURCE` | field | 1835 | - | 0 |
+| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum GET` | field | 1836 | - | n/a |
+| `public static final RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum SET` | field | 1197 | - | n/a |
 | `public static RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum[] values()` | method | - | implicit | n/a |
 | `public static RexxScriptEngine$RexxAnnotation$RexxAnnotationEnum valueOf(String)` | method | - | implicit | n/a |
 
