@@ -44,6 +44,13 @@ import org.rexxla.bsf.engines.rexx.RexxCleanupRef;
 -----------------------------------------------------------------------------
 
    Changes:
+        2026-12-14, ---jmb, - updateRexxEngine(): the very first requires of BSF.CLS by an engine
+                              now runs under a static lock, so that only one RexxScriptEngine at
+                              a time can carry it out; before ooRexx 5.3.0 r14031 (bug #2229) two
+                              interpreter instances requiring the same file at the same moment
+                              could each translate it, ending with two copies of BSF.CLS in the
+                              process, whose BSF objects reach Java as plain RexxProxy objects
+
         2023-04-11, ---rgf, - make sure that rexxCreateRoutineAndPackageCode employs "use arg"
                               instead of "parse arg" to become able to distinguish whether
                               second argument is an array or a string
@@ -322,6 +329,16 @@ public class RexxScriptEngine extends AbstractScriptEngine implements Compilable
      *  to allow the very first Rexx script to pass Java objects as arguments already.
      */
     boolean bInitialBSFRequiresDone=false;
+
+    /** Lock shared by all RexxScriptEngine instances, held while an engine carries out its initial
+     *  requires of 'BSF.CLS' (see {@link #updateRexxEngine(ScriptContext)}). Before ooRexx 5.3.0 r14031
+     *  (bug #2229), two interpreter instances requiring the same file at the same moment could each
+     *  translate it, and the process would end up with two copies of the classes in BSF.CLS: a BSF object
+     *  created from one copy is then not recognized as one by the native code, and reaches Java as a
+     *  plain RexxProxy. Once one engine has loaded BSF.CLS, the others find it in ooRexx's requires
+     *  cache, so holding this lock costs little.
+     */
+    private static final Object initialBSFRequiresLock = new Object();  // jmb, 20261214
 
     /** This field stores the Rexx package of the last Rexx script that got compiled and added the
      *  previous Rexx package stored in this field prior to it.
@@ -1720,9 +1737,14 @@ if (bDebug)
             // the next Rexx script that gets compiled
             // rgf, 20230411: set rexxInterface to prepend prefix <O> or <S> for RexxScriptEngines by calling
             //                new bsf.initRAJinstance() routine (in BSF.CLS)
-            latestRexxPackage=(RexxProxy) bsfRexxEngine.apply(this.toString()+"_require_bsf", 0, 0,
-                                          dynamicallyRequireBSF +";call bsf.initRAJinstance; return .context~package",
-                                          null, null); // new Vector(), new Vector());
+            // jmb, 20261214: one engine at a time, so that BSF.CLS gets loaded only once per process
+            //                (see initialBSFRequiresLock)
+            synchronized (initialBSFRequiresLock)
+            {
+                latestRexxPackage=(RexxProxy) bsfRexxEngine.apply(this.toString()+"_require_bsf", 0, 0,
+                                              dynamicallyRequireBSF +";call bsf.initRAJinstance; return .context~package",
+                                              null, null); // new Vector(), new Vector());
+            }
 
             bInitialBSFRequiresDone=true;
         }

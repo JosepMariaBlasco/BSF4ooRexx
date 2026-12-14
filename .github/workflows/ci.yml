@@ -49,7 +49,10 @@ jobs:
             sudo apt-get update -q > /dev/null
             sudo apt-get install -y -q subversion > /dev/null
           }
-          status=0; scripts/svn-sync.sh --check | tee check.txt || status=$?
+          # not through a pipe: without pipefail (GitHub's default shell has
+          # none) the status would be the last command's, always 0
+          status=0; scripts/svn-sync.sh --check > check.txt || status=$?
+          cat check.txt
           sed 's/^== //' check.txt >> "$GITHUB_STEP_SUMMARY"
           case "$status" in
             0) ;;
