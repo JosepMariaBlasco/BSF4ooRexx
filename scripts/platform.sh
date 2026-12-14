@@ -8,7 +8,8 @@
 # Tools Command Prompt"). Git Bash rewrites arguments that look like POSIX
 # paths when it starts a Windows program, and does it wrongly for compiler
 # options (/O2) and for lists inside files (javac @list): here that rewriting
-# is turned off, and every path given to a Windows program goes through nat.
+# is turned off, and every path given to a Windows program goes through nat
+# (Git for Windows' own curl is one: a native program, not an MSYS one).
 #
 #   OS          linux | macos | windows
 #   NPROC       number of processors

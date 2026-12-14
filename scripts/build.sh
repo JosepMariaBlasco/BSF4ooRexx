@@ -84,7 +84,7 @@ DEPS_LIST=(
 # every failure is retried (curl's own --retry does not retry a 404).
 fetch() {
   local url="$1" out="$2" tries="${FETCH_TRIES:-6}" n=1
-  until curl -fsSL -o "$out" "$url"; do
+  until curl -fsSL -o "$(nat "$out")" "$url"; do
     if [ "$n" -ge "$tries" ]; then
       echo "   cannot fetch $url ($n attempts)" >&2
       return 1

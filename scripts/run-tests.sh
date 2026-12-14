@@ -134,7 +134,7 @@ if [ "$FRAMEWORK" = svn ]; then
     base="$svn_root/!svn/bc/$OOTEST_REV/test/trunk"
     for f in testOORexx.rex worker.rex ooTest.frm framework/OOREXXUNIT.CLS \
              framework/FileUtils.cls framework/WinUtils.cls; do
-      curl -fsSL --retry 3 -o "$FW.tmp/$f" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
+      curl -fsSL --retry 3 -o "$(nat "$FW.tmp/$f")" "$base/$f" || { echo "cannot fetch $base/$f"; exit 1; }
     done
     mv "$FW.tmp" "$FW"
   fi
