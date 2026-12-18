@@ -36,6 +36,12 @@ remarks:
 
 inline jint impl_jniRexxHaltInterpreterInstance (JNIEnv *env, jobject jobj, jstring j_rii_ID)
 
+    2026-12-17, rgf: - resolveCLASSPATH(): crash ("free(): invalid next size") if the resolved
+                       CLASSPATH is longer than 8192 characters (e.g. the Weka package
+                       wekaDeeplearning4j has 177 jars), now the buffer grows as needed; a
+                       wildcard path directly following another one did not get resolved;
+                       memory leak fixed (found with Claude)
+
     2026-11-17, rgf: - crash reported in an email by Moritz Hoffmann, fixing it in BsfLoadJava
                        by the suggest fix (increase numArgs by 2 instead of 1), so now reads:
                        options=(JavaVMOption *) malloc( sizeof( JavaVMOption ) * (numArgs+2) );
@@ -5244,215 +5250,236 @@ setenv(firstThreadEnvVariable, "1", 1);
     */
 
 #ifdef WINDOWS
-    // dir has a trailing "*", e.g. "c:\some\*"
-    /** Query a directory for "jar" files.
-    *   @param dir a directory path with a trailing asterisk (*)
-    *   @param tgtBuffer buffer to put found jar files
-    *   @param offset offset in tgtBuffer to copy data to
-    *   @return current offset
+    #define BSF_CP_SEPARATOR ';'
+#else
+    #include <sys/stat.h>   // 2026-12-17, rgf: stat() for file systems that do not report a file type
+    #define BSF_CP_SEPARATOR ':'
+#endif
+
+    // 2026-12-17, rgf (with Claude): the resolved classpath may be (much) longer than 8 KB, e.g. if a
+    //    Weka package with more than 170 jar files gets used; the fixed buffer of 8192+1 bytes then got
+    //    overwritten, corrupting the heap and crashing the process ("free(): invalid next size"); now
+    //    the buffer grows as needed; in addition: a wildcard path directly following another wildcard
+    //    path (e.g. "some/*:some/lib/*") did not get resolved; the memory for each path did not get
+    //    freed; wildcard paths are now recognized like Java does (the path "*", or a path ending with
+    //    a file separator followed by "*")
+
+    /** Buffer for the resolved classpath, grows as needed. */
+    typedef struct {
+        char   *buf;        // ASCII-Z string
+        size_t  len;        // current string length
+        size_t  cap;        // current size of buf
+    } CPBuffer;
+
+    /** Appends a string to the buffer, enlarges the buffer if needed.
+    *   @param b the buffer
+    *   @param str the string to append
+    *   @param strLength the number of chars to append
     */
-    static size_t resolveAsteriskJarFiles(char *dir, char *tgtBuffer, size_t offset)
+    static void cpAppend(CPBuffer *b, const char *str, size_t strLength)
     {
-        WIN32_FIND_DATA data;
-
-            // remove trailing asterisk (*)
-        size_t pureDirLength = strlen(dir)-1;
-        char *pureDir = (char *) malloc(pureDirLength+2);
-        memcpy(pureDir, dir, pureDirLength);
-        pureDir[pureDirLength]=0;
-
-        // char *queryBuffer = (char *) malloc(MAX_PATH+2);
-        char *queryBuffer = (char *) malloc(MAX_PATH+2);
-        memset(queryBuffer,0,MAX_PATH+2);
-
-        // strncpy(buffer, dir, strlen(dir));
-        strcat(queryBuffer, dir);
-        strcat(queryBuffer, ".jar");        // add ".jar" to asterisk: will find any spelling of ".jar" on Windows
-
-        HANDLE hFind = FindFirstFile((char *) queryBuffer, &data);      // query directory
-
-        if ( hFind != INVALID_HANDLE_VALUE ) {
-            do {
-                if (offset!=0 && tgtBuffer[offset-1]!=';')          // append semi-colon (path separator) ?
-                {
-                    strcat(tgtBuffer,";");                          // append path separator
-                    offset++;
-                }
-                strncpy(tgtBuffer+offset, pureDir, pureDirLength);  // add path
-                offset+=pureDirLength;                              // update offset
-                size_t fnLength=strlen(data.cFileName);                // add filename
-                strncpy(tgtBuffer+offset, data.cFileName, fnLength);// update offset
-                offset+=fnLength;
-            } while (FindNextFile(hFind, &data));
-            FindClose(hFind);
+        if (b->len+strLength+1 > b->cap)    // enlarge buffer
+        {
+            size_t newCap = (b->cap==0 ? 8192 : b->cap);
+            while (b->len+strLength+1 > newCap)
+            {
+                newCap*=2;
+            }
+            char *newBuf = (char *) realloc(b->buf, newCap);
+            if (newBuf==NULL)               // no memory: leave the classpath as it is
+            {
+                fprintf(stderr, "BSF4ooRexx.cc::cpAppend() L# %d: out of memory, cannot resolve CLASSPATH\n", __LINE__);fflush(stderr);
+                return;
+            }
+            b->buf=newBuf;
+            b->cap=newCap;
         }
-
-        free(pureDir);
-        free(queryBuffer);
-        return offset;
+        memcpy(b->buf+b->len, str, strLength);
+        b->len+=strLength;
+        b->buf[b->len]=0;
     }
 
-    /** Processes received classpath and resolves asterisk (*) wildcard paths.
+    /** Appends one path to the classpath buffer, inserts a separator before it, if needed.
+    *   @param b the buffer
+    *   @param path the path
+    *   @param pathLength the length of the path
+    *   @param bFirst indicates whether no path has been appended to the buffer yet
+    */
+    static void cpAppendPath(CPBuffer *b, const char *path, size_t pathLength, bool *bFirst)
+    {
+        if (!*bFirst)
+        {
+            char sep=BSF_CP_SEPARATOR;
+            cpAppend(b, &sep, 1);
+        }
+        cpAppend(b, path, pathLength);
+        *bFirst=false;
+    }
+
+    /** Checks whether a file name ends with ".jar" or ".JAR" (like Java on Unix, any case on Windows).
+    *   @param fn the file name
+    *   @return true if it denotes a jar file, false else
+    */
+    static bool isJarFileName(const char *fn)
+    {
+        size_t fnLength=strlen(fn);
+        if (fnLength<5 || fn[fnLength-4]!='.')  // at least one char before ".jar"
+        {
+            return false;
+        }
+#ifdef WINDOWS
+        return _stricmp(fn+fnLength-3, "jar")==0;
+#else
+        return strcmp(fn+fnLength-3, "jar")==0 || strcmp(fn+fnLength-3, "JAR")==0;
+#endif
+    }
+
+    /** Appends the jar files of a directory to the classpath buffer.
+    *   @param b the buffer
+    *   @param pureDir the directory, empty or ending with a file separator (asterisk removed)
+    *   @param bFirst indicates whether no path has been appended to the buffer yet
+    *   @return number of jar files appended
+    */
+    static size_t cpAppendJarFiles(CPBuffer *b, const char *pureDir, bool *bFirst)
+    {
+        size_t count=0;
+        size_t pureDirLength=strlen(pureDir);
+        char  *path=NULL;   // pureDir followed by the file name
+        size_t pathCap=0;
+
+#ifdef WINDOWS
+        WIN32_FIND_DATAA data;
+        size_t queryLength=pureDirLength+1;
+        char *queryBuffer = (char *) malloc(queryLength+1);
+        if (queryBuffer==NULL)
+        {
+            return 0;
+        }
+        memcpy(queryBuffer, pureDir, pureDirLength);
+        queryBuffer[pureDirLength]='*';     // all entries, jar files get selected with isJarFileName()
+        queryBuffer[queryLength]=0;
+
+        HANDLE hFind = FindFirstFileA(queryBuffer, &data);      // query directory (ANSI version, as before)
+        free(queryBuffer);
+        if (hFind == INVALID_HANDLE_VALUE)
+        {
+            return 0;
+        }
+        do
+        {
+            if (data.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+            {
+                continue;
+            }
+            const char *fn=data.cFileName;
+#else
+        DIR *xdi = opendir(pureDirLength==0 ? "." : pureDir);   // "*" denotes the current directory
+        if (xdi==NULL)
+        {
+            return 0;
+        }
+        struct dirent *xdir;
+        while ((xdir = readdir(xdi)) != NULL)
+        {
+            const char *fn = xdir->d_name;
+#endif
+            if (!isJarFileName(fn))
+            {
+                continue;
+            }
+            size_t fnLength=strlen(fn);
+            if (pureDirLength+fnLength+1 > pathCap)  // enlarge path buffer
+            {
+                pathCap=pureDirLength+fnLength+1;
+                char *newPath=(char *) realloc(path, pathCap);
+                if (newPath==NULL)
+                {
+                    break;
+                }
+                path=newPath;
+            }
+            memcpy(path, pureDir, pureDirLength);
+            memcpy(path+pureDirLength, fn, fnLength+1);
+
+#ifndef WINDOWS
+    #if defined (DT_REG)    // d_type is not available on all Unixes (e.g. AIX, Solaris)
+            if (xdir->d_type != DT_REG && xdir->d_type != DT_LNK && xdir->d_type != DT_UNKNOWN)
+            {
+                continue;
+            }
+            if (xdir->d_type != DT_REG)     // a link (may point to a directory) or unknown
+    #endif
+            {
+                struct stat st;
+                if (stat(path, &st)!=0 || !S_ISREG(st.st_mode))
+                {
+                    continue;
+                }
+            }
+#endif
+            cpAppendPath(b, path, pureDirLength+fnLength, bFirst);
+            count++;
+#ifdef WINDOWS
+        } while (FindNextFileA(hFind, &data));
+        FindClose(hFind);
+#else
+        }
+        closedir(xdi);
+#endif
+        free(path);
+        return count;
+    }
+
+    /** Processes received classpath and resolves asterisk (*) wildcard paths (like Java 6 and later
+     *  does): a path that is "*" or ends with a file separator followed by "*" gets replaced by the
+     *  jar files in that directory; if there are none, the path stays as is (Java ignores it).
      * @param classpath the CLASSPATH string to process
      * @return a buffer with the resolved CLASSPATH string, must be freed by receiver
      */
     char * resolveCLASSPATH(char *classpath)
     {
-        // 2022-10-15, rgf: cf. <https://devblogs.microsoft.com/oldnewthing/20100203-00/?p=15083>
-        //                  Windows: CMD -> 8 K command line limit / env registry -> 2 K limit
-        //                           total env block -> 32 K limit
-        int  TMP_MAX_ENV_LENGTH = 8192;  //  8 KB, should suffice on all systems for Java startup/classpath string
-        char * tgtBuffer = (char*) malloc(TMP_MAX_ENV_LENGTH+1);  // must be freed by caller
-        size_t offset=0;
-        memset(tgtBuffer, 0, TMP_MAX_ENV_LENGTH);
+        CPBuffer b={NULL, 0, 0};
+        cpAppend(&b, "", 0);    // make sure there is a buffer, even for an empty classpath
+        bool bFirst=true;
 
-        size_t cpLength= strlen(classpath);
+        size_t cpLength=strlen(classpath);
         size_t begin=0;
-        size_t end=0;
-        for (size_t i=0; i<cpLength; i++)
+        while (begin<=cpLength)
         {
-            if (  classpath[i] == '*' ||
-                  classpath[i] == ';' ||
-                  classpath[i]==0     ||
-                  ( (i+1)==cpLength ) // fallback (to match Unix version)
-                )
+            size_t end=begin;   // find end of this path
+            while (end<cpLength && classpath[end]!=BSF_CP_SEPARATOR)
             {
-                end=i;
-                size_t   dirLength=end-begin+1;
-                char  *dir =(char *) malloc(dirLength+1);
-                memset(dir, 0, dirLength+1);
-                strncpy(dir, classpath+begin, dirLength);
-
-                if (classpath[i]=='*')
-                {
-                    offset = resolveAsteriskJarFiles( dir, tgtBuffer, offset);
-                    i++;    // skip over '*'
-                    tgtBuffer[offset]=classpath[i];
-                }
-                else    // copy entire path
-                {
-                    strncpy(tgtBuffer+offset, dir, dirLength);
-                    offset+=dirLength;
-                }
-                begin=end+1;    // next begin
-                end=begin;
+                end++;
             }
-        }
-        return tgtBuffer;
-    }
+            size_t pathLength=end-begin;
+            const char *path=classpath+begin;
 
-
-#else   // Unix (tested on Linux and Darwin)
-    // dir has a trailing "*", e.g. "c:\some\*"
-    /** Query a directory for "jar" files.
-    *   @param dir a directory path with a trailing asterisk (*)
-    *   @param tgtBuffer buffer to put found jar files
-    *   @param offset offset in tgtBuffer to copy data to
-    *   @return current offset
-    */
-    static int resolveAsteriskJarFiles(char *dir, char *tgtBuffer, int offset)
-    {
-            // remove trailing asterisk (*)
-        int pureDirLength = strlen(dir)-1;
-        char *pureDir = (char *) malloc(pureDirLength+2); // without asterisk (*)
-        memcpy(pureDir, dir, pureDirLength);
-        pureDir[pureDirLength]=0;
-
-        DIR *xdi;
-        struct dirent *xdir;
-        xdi = opendir(pureDir);     // specify the directory name
-        if (xdi)
-        {
-            while ((xdir = readdir(xdi)) != NULL)
-            {
-                char *fn = xdir->d_name;
-                if (xdir->d_type != DT_REG && xdir->d_type != DT_LNK)
-                {
-                    continue;
-                }
-
-                int  fnLength=strlen(fn);
-                int  lastDot=-1;
-                for (int i=0;i<fnLength; i++)   // find position of last dot
-                {
-                    if (*(fn+i)=='.')
-                    {
-                        lastDot=i;
-                    }
-                }
-
-                // no valid extension found? (".jar" or ".JAR")
-    	        if (  lastDot==-1 || ((lastDot+4)!=fnLength) ||
-                    ( (strcmp(fn+lastDot+1,"jar")!=0) && (strcmp(fn+lastDot+1,"JAR")!=0)) )
-                {
-                    continue;
-                }
-
-                // found a valid jar/JAR file entry
-                if (offset!=0 && tgtBuffer[offset-1]!=':')          // append semi-colon (path separator) ?
-                {
-                    strcat(tgtBuffer,":");                          // append path separator
-                    offset++;
-                }
-                strncpy(tgtBuffer+offset, pureDir, pureDirLength);  // add path
-                offset+=pureDirLength;                              // update offset
-                strncpy(tgtBuffer+offset, fn, fnLength);// update offset
-                offset+=fnLength;
-            }
-            closedir(xdi);
-        }
-        free (pureDir);
-        return offset;
-    }
-
-
-    char * resolveCLASSPATH(char *classpath)
-    {
-        // 2022-10-15, rgf: cf. <https://devblogs.microsoft.com/oldnewthing/20100203-00/?p=15083>
-        //                  Windows: CMD -> 8 K command line limit / env registry -> 2 K limit
-        //                           total env block -> 32 K limit
-        //                  Unix: could be larger, but a classpath of 8 KB should be enough for the foreseeable future
-        int  TMP_MAX_ENV_LENGTH = 8192;  //  8 KB, should suffice on all systems for Java startup/classpath string
-        char * tgtBuffer = (char*) malloc(TMP_MAX_ENV_LENGTH+1);  // must be freed by caller
-        int offset=0;
-        memset(tgtBuffer, 0, TMP_MAX_ENV_LENGTH);
-
-        int cpLength= strlen(classpath);
-        int   begin=0, end=-1;
-        for (int i=0; i<cpLength; i++)
-        {
-            if (  classpath[i] == '*' ||
-                  classpath[i] == ':' ||
-                  classpath[i] == 0   ||
-                  ( (i+1)==cpLength )		// fallback
-    	        )
-            {
-                end=i;
-                int   dirLength=end-begin+1;
-                char  *dir =(char *) malloc(dirLength+1);
-                memset(dir, 0, dirLength+1);
-                strncpy(dir, classpath+begin, dirLength);
-
-                if (classpath[i]=='*')
-                {
-                    offset = resolveAsteriskJarFiles(dir, tgtBuffer, offset);
-                    i++;    // skip over '*'
-                    tgtBuffer[offset]=classpath[i];
-                }
-                else    // copy entire path
-                {
-                    strncpy(tgtBuffer+offset, dir, dirLength);
-                    offset+=dirLength;
-                }
-                begin=end+1;    // next begin
-                end=begin;
-            }
-        }
-        return tgtBuffer;
-    }
-
-
+            bool isWildcard = pathLength>0 && path[pathLength-1]=='*' &&
+                              ( pathLength==1 || path[pathLength-2]=='/'
+#ifdef WINDOWS
+                                || path[pathLength-2]=='\\'
 #endif
+                              );
+            size_t count=0;
+            if (isWildcard)
+            {
+                char *pureDir=(char *) malloc(pathLength);  // without the asterisk
+                if (pureDir!=NULL)
+                {
+                    memcpy(pureDir, path, pathLength-1);
+                    pureDir[pathLength-1]=0;
+                    count=cpAppendJarFiles(&b, pureDir, &bFirst);
+                    free(pureDir);
+                }
+            }
+            if (count==0)       // copy path as is
+            {
+                cpAppendPath(&b, path, pathLength, &bFirst);
+            }
+            begin=end+1;        // next path
+        }
+        return b.buf;
+    }
 
     /*********************************************************************/
     /* load Java                                                         */
