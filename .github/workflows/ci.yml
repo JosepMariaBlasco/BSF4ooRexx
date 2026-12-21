@@ -121,7 +121,7 @@ jobs:
           scripts/run-tests.sh --display none --legacy-lib-name
 
       # Several threads, one javax.script engine each, at the same moment,
-      # in fresh JVMs (docs/additions.md). ConcurrencyTest needs Java 9+.
+      # in fresh JVMs (docs/additions.md).
       - name: Concurrency (javax.script)
         if: matrix.java == '21'
         run: |

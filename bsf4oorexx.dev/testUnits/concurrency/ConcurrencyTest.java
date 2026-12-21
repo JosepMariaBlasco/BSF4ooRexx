@@ -9,7 +9,8 @@ import java.util.concurrent.*;
  * thing at the same moment, in N separate JVMs (what goes wrong depends on the
  * first load of BSF.CLS in each process, so every run needs a fresh JVM).
  *
- * Usage (scripts/run-concurrency-test.sh does this, and the CI runs it):
+ * Usage (Java 8 or later):
+ *   javac ConcurrencyTest.java
  *   java -Djava.library.path=... -cp .:bsf4ooRexx-v850-...-bin.jar ConcurrencyTest [options]
  * Each child JVM gets the same class path and java.library.path.
  *
@@ -44,7 +45,7 @@ public class ConcurrencyTest {
         int runsWithFailures = 0, failures = 0, total = 0;
         Map<String,Integer> kinds = new TreeMap<>();
         for (int r = 1; r <= runs; r++) {
-            List<String> cmd = new ArrayList<>(List.of(java, "-Dchild=1", "-cp", System.getProperty("java.class.path"),
+            List<String> cmd = new ArrayList<>(Arrays.asList(java, "-Dchild=1", "-cp", System.getProperty("java.class.path"),
                                                        "-Djava.library.path=" + System.getProperty("java.library.path")));
             cmd.addAll(props);
             cmd.add("ConcurrencyTest");

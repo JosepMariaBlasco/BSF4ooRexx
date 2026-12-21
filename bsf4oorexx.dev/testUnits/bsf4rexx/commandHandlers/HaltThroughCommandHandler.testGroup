@@ -26,10 +26,10 @@ return testResult
 ::requires BSF.CLS
 
 ::routine ensureHandler
-  if .local~hasEntry("ADDITIONS.HALTENV") then return
+  if .local~hasEntry("BSFTEST.HALTENV") then return
   p = BsfCreateRexxProxy(.HaltingHandler~new, , "org.rexxla.bsf.engines.rexx.AbstractDirectCommandHandler")
   call BsfCommandHandler "ADD", "BSFADDHALT", p
-  .local~additions.haltEnv = .true
+  .local~bsftest.haltEnv = .true
 
 ::class HaltingHandler
 ::method handleCommand

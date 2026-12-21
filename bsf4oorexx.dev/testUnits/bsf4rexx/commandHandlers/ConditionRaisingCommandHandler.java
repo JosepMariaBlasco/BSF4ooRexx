@@ -1,4 +1,4 @@
-package additions;
+package commandHandlers;
 
 import org.rexxla.bsf.engines.rexx.RexxCommandHandler;
 

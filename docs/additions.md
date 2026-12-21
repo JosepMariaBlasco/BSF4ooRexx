@@ -6,10 +6,14 @@ Changes to existing code live on their own branches (for instance
 `workaround-2122`). Each entry says what was added, why, and how it was
 checked.
 
+On 21/12/2026 the directory of the two command-handler groups (and the Java
+package of their helper) was renamed from `additions` to `commandHandlers`,
+a name that makes sense outside this branch.
+
 ## Test group `CommandHandlerConditions` (21/10/2026)
 
-`bsf4oorexx.dev/testUnits/bsf4rexx/additions/`: a Java command handler
-(`additions.ConditionRaisingCommandHandler`, registered with
+`bsf4oorexx.dev/testUnits/bsf4rexx/commandHandlers/`: a Java command handler
+(`commandHandlers.ConditionRaisingCommandHandler`, registered with
 `BsfCommandHandler("ADD", ...)`) raises `USER MINE`, `NOTREADY` or
 `ERROR` with `raiseCondition()`; the group checks that each reaches the
 Rexx program as itself, trapped by `SIGNAL ON`, by `CALL ON`, or not
@@ -27,7 +31,7 @@ groups, 1,020 tests, 0 failures.
 
 ## Test group `HaltThroughCommandHandler` (21/10/2026)
 
-`bsf4oorexx.dev/testUnits/bsf4rexx/additions/HaltThroughCommandHandler.testGroup`
+`bsf4oorexx.dev/testUnits/bsf4rexx/commandHandlers/HaltThroughCommandHandler.testGroup`
 documents what happens today when the Rexx code of a command handler is
 halted. The handler is written in Rexx, wrapped with
 `BsfCreateRexxProxy(..., "org.rexxla.bsf.engines.rexx.AbstractDirectCommandHandler")`

@@ -24,9 +24,9 @@ return testResult
 ::requires "commandsErrorSyntax.rex"
 
 ::routine ensureHandler
-  if .local~hasEntry("ADDITIONS.CHC") then return
-  call BsfCommandHandler "ADD", "BSFADDCHC", .bsf~new("additions.ConditionRaisingCommandHandler")
-  .local~additions.chc = .true
+  if .local~hasEntry("BSFTEST.CHC") then return
+  call BsfCommandHandler "ADD", "BSFADDCHC", .bsf~new("commandHandlers.ConditionRaisingCommandHandler")
+  .local~bsftest.chc = .true
 
 ::class "CommandHandlerConditions.testGroup" subclass ooTestCase public
 
