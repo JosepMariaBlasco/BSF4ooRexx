@@ -5,6 +5,7 @@ import org.apache.bsf.util.type.*;
 
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayList;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.Arrays;
 
 import java.lang.reflect.*;
@@ -237,13 +238,13 @@ class RexxReflectJava6 implements RexxReflectInterface
 
         // Class<?> -> String (name of member)-> ArrayList of already resolved Methods|Fields & their MethodHandles
     /** The cache for reflected fields. */
-    static ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,ArrayList<CachedFieldOrMethod>>> cachedFields  = new ConcurrentHashMap() ;
+    static ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,CopyOnWriteArrayList<CachedFieldOrMethod>>> cachedFields  = new ConcurrentHashMap() ;
     /** The cache for reflected methods. */
-    static ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,ArrayList<CachedFieldOrMethod>>> cachedMethods = new ConcurrentHashMap() ;
+    static ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,CopyOnWriteArrayList<CachedFieldOrMethod>>> cachedMethods = new ConcurrentHashMap() ;
 
         // constructors have always the same name, hence no need to maintain their internal name "<init>"
     /** The cache for reflected constructors. */
-    static ConcurrentHashMap<Class<?>,ArrayList<CachedConstructor>>                        cachedConstructors = new ConcurrentHashMap() ;
+    static ConcurrentHashMap<Class<?>,CopyOnWriteArrayList<CachedConstructor>>                        cachedConstructors = new ConcurrentHashMap() ;
 
     /** Clears the cache, ie. {@link #cachedFields}, {@link #cachedMethods} and {@link #cachedConstructors}.
      */
@@ -321,7 +322,8 @@ if (bDebug) System.out.println("... reflectField(): arrived, cachedFields.contai
         if (useCaching && cachedFields.containsKey(rru.beanClz))
         {
                 // fetch ArrayList of method handles for this field name
-            ArrayList<CachedFieldOrMethod> al=cachedFields.get(rru.beanClz).get(rru.keyMemberName);
+            ConcurrentHashMap<String,CopyOnWriteArrayList<CachedFieldOrMethod>> str2al=cachedFields.get(rru.beanClz);
+            CopyOnWriteArrayList<CachedFieldOrMethod> al=(str2al==null ? null : str2al.get(rru.keyMemberName)); // null if clearCache() ran meanwhile
 
             if (al!=null)       // we found a list, check it!
             {
@@ -982,7 +984,8 @@ System.out.println("... reflectMethod(): arrived, cachedMethods.containsKey("+rr
         if (useCaching && cachedMethods.containsKey(rru.beanClz))
         {
                 // fetch ArrayList of method handles for this method name
-            ArrayList<CachedFieldOrMethod> al=cachedMethods.get(rru.beanClz).get(rru.keyMemberName);
+            ConcurrentHashMap<String,CopyOnWriteArrayList<CachedFieldOrMethod>> str2al=cachedMethods.get(rru.beanClz);
+            CopyOnWriteArrayList<CachedFieldOrMethod> al=(str2al==null ? null : str2al.get(rru.keyMemberName)); // null if clearCache() ran meanwhile
 
             if (al!=null)       // we found a list, check it!
             {
@@ -1552,7 +1555,7 @@ if (debugLevel>2) System.err.println("// // :) -> RexxReflectJava6.invokeMethod(
      * @param rru the {@link RexxReflectUtil} object that contains all the necessary information for the reflection
      */
     void add2cachedFieldsOrMethods(CachedFieldOrMethod cfm,
-                                          ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,ArrayList<CachedFieldOrMethod>>>  cachedFieldsOrMethods,
+                                          ConcurrentHashMap<Class<?>,ConcurrentHashMap<String,CopyOnWriteArrayList<CachedFieldOrMethod>>>  cachedFieldsOrMethods,
                                           RexxReflectUtil rru)
     {
 if (bDebug)
@@ -1561,30 +1564,12 @@ System.err.println("... add2cachedFieldsOrMethods(): SUCCESS rru.memberName=["+r
                                   +"] --> cfm.ro.getClass()=\""+cfm.ro.getClass().toString()
                                   +"\", cfm=["+cfm+"]");
 
-        ConcurrentHashMap<String, ArrayList<CachedFieldOrMethod> > str2al;
-        ArrayList<CachedFieldOrMethod>                             alOfCfm;
-
-        if (cachedFieldsOrMethods.containsKey(rru.beanClz))
-        {
-            str2al=cachedFieldsOrMethods.get(rru.beanClz);       // get HashMap for this class
-            alOfCfm=str2al.get(rru.keyMemberName);           // get ArrayList for this memberName
-
-            if (alOfCfm==null)                          // if no entry, create new one
-            {
-                alOfCfm=new ArrayList();
-                str2al.put(rru.keyMemberName,alOfCfm);  // add ArrayList for this new memberName
-            }
-            alOfCfm.add(cfm);
-            return;
-        }
-
-            // we need entries for everything
-        alOfCfm=new ArrayList();                        // create and populate ArrayList
-        alOfCfm.add(cfm);
-
-        str2al =new ConcurrentHashMap();                // create and populate ConcurrentHashMap
-        str2al.put(rru.keyMemberName,alOfCfm);
-        cachedFieldsOrMethods.put(rru.beanClz,str2al);  // put new ConcurrentHashMap into cache
+            // computeIfAbsent() is atomic: threads adding to the same class and member at the same time
+            // share one map and one list; CopyOnWriteArrayList lets other threads iterate over the list
+            // while this one adds to it (an ArrayList would throw a ConcurrentModificationException)
+        cachedFieldsOrMethods.computeIfAbsent(rru.beanClz,       k -> new ConcurrentHashMap<>())
+                             .computeIfAbsent(rru.keyMemberName, k -> new CopyOnWriteArrayList<>())
+                             .add(cfm);
 
 
     }
@@ -1612,7 +1597,7 @@ if (bDebug) System.out.println("... reflectConstructor(): arrived, cachedConstru
         // let us first check, whether we have a usable cache entry already
         if (useCaching && cachedConstructors.containsKey(rru.beanClz))
         {
-            ArrayList<CachedConstructor> al=cachedConstructors.get(rru.beanClz);
+            CopyOnWriteArrayList<CachedConstructor> al=cachedConstructors.get(rru.beanClz);
 
             if (al!=null)       // we found a list, check it!
             {
@@ -1762,13 +1747,8 @@ if (debugLevel>2) System.err.println("// // :) -> RexxReflectJava6.processConstr
 if (bDebug)
 System.err.println("// // :) RexxReflectJava6.processConstructor(), SUCCESS adding constructor \""+tmpConstructor+"\" to cache!");
 
-            ArrayList<CachedConstructor> alOfCC=cachedConstructors.get(rru.beanClz);           // get ArrayList for this memberName
-
-            if (alOfCC==null)   // no ArrayList as of yet in cache
-            {
-                alOfCC=new ArrayList();
-                cachedConstructors.put(rru.beanClz, alOfCC);    // add created ArrayList to cache
-            }
+                // computeIfAbsent() is atomic; CopyOnWriteArrayList can be added to while other threads iterate
+            CopyOnWriteArrayList<CachedConstructor> alOfCC=cachedConstructors.computeIfAbsent(rru.beanClz, k -> new CopyOnWriteArrayList<>());
             alOfCC.add(new CachedConstructor(tmpConstructor, parameterTypes) );    // add MH to ArrayList
         }
     }
