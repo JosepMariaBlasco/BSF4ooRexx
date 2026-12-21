@@ -42,13 +42,13 @@ Environment entries set by this package:
 | `unbox_ori` | routine |  | 1473 | - | - | 0 |
 | `parseJavaOptions` | routine |  | 1541 | doc | - | 0 |
 | `iif` | routine |  | 1915 | comment | yes | 0 |
-| `bsf.wrap` | routine |  | 1979 | comment | yes | 7 |
+| `bsf.wrap` | routine |  | 1979 | comment | yes | 8 |
 | `BSF4REXX` | class |  | 2024 | doc | yes | 52 |
 | `BSF4REXX~init` | method | guarded class | 2027 | comment | n/a | n/a |
 | `BSF4REXX~bsf.dir` | attribute | get guarded class | 2032 | comment | - | 0 |
 | `BSF4REXX~bsf.dir` | attribute | set guarded class | 2035 | comment | - | 0 |
 | `BSF4REXX~unknown` | method | guarded class | 2041 | comment | n/a | n/a |
-| `BSF` | class |  | 2052 | comment | yes | 82 |
+| `BSF` | class |  | 2052 | comment | yes | 84 |
 | `BSF~init` | method | guarded class | 2059 | comment | n/a | n/a |
 | `BSF~rBSF` | attribute | guarded class | 2074 | comment | - | 0 |
 | `BSF~rBsfUninit4JavaBean` | attribute | guarded class | 2076 | comment | - | 0 |
@@ -56,7 +56,7 @@ Environment entries set by this package:
 | `BSF~rBsfCreateRexxProxy` | attribute | guarded class | 2080 | comment | - | 0 |
 | `BSF~unknown` | method | class unguarded | 2087 | comment | n/a | n/a |
 | `BSF~bsf.setBSF4RexxInfos` | method | guarded class | 2122 | comment | - | 0 |
-| `BSF~bsf.import` | method | guarded class | 2148 | comment | yes | 16 |
+| `BSF~bsf.import` | method | guarded class | 2148 | comment | yes | 17 |
 | `BSF~bsf.importClass` | method | guarded class | 2204 | comment | yes | 9 |
 | `BSF~bsf.attachNewStrict` | method | guarded class | 2215 | comment | - | 0 |
 | `BSF~bsf.FullJavaClassName` | method | guarded class | 2230 | comment | - | 0 |
@@ -105,8 +105,8 @@ Environment entries set by this package:
 | `BSF~bsf.wrapEnumeration` | method | guarded class | 3033 | comment | - | 0 |
 | `BSF~bsf.setRexxNullString` | method | guarded class | 3052 | comment | yes | 1 |
 | `BSF~bsf.haltThread` | method | guarded class | 3074 | comment | yes | 0 |
-| `BSF~bsf.wrap` | method | unguarded class | 3097 | comment | yes | 7 |
-| `bsf.import` | routine |  | 3538 | comment | yes | 16 |
+| `BSF~bsf.wrap` | method | unguarded class | 3097 | comment | yes | 8 |
+| `bsf.import` | routine |  | 3538 | comment | yes | 17 |
 | `bsf.importClass` | routine |  | 3567 | comment | yes | 9 |
 | `bsf.loadClass` | routine |  | 3589 | doc | yes | 18 |
 | `bsf.lookupBean` | routine |  | 3599 | comment | yes | 1 |
@@ -539,7 +539,7 @@ The native routine `BSF` passes its first argument to `RexxAndJava.javaCallBSF()
 |---|---|---|---:|---|---|---:|
 | `getFieldValue` |  | `GET_FIELD_VALUE` (44) | 3370 | yes | yes | 6 |
 | `invoke` |  | `INVOKE` (46) | 3632 | yes | yes | 20 |
-| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4100 | yes | yes | 117 |
+| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4100 | yes | yes | 119 |
 | `createArray` | `CREATEJAVAARRAY` | `CREATE_ARRAY_OBJECT` (50) | 2865 | yes | yes | 5 |
 | `arrayAt` |  | `ARRAY_AT` (51) | 2956 | yes | yes | 2 |
 | `arrayPut` |  | `ARRAY_PUT` (52) | 2964 | yes | yes | 3 |
@@ -556,7 +556,7 @@ The native routine `BSF` passes its first argument to `RexxAndJava.javaCallBSF()
 | `getStaticValueJSO` |  | `GET_STATIC_FIELD_VALUE_JSO` (70) | 3379 | yes | - | 3 |
 | `createArrayOf` | `CREATEJAVAARRAYOF` | `CREATE_ARRAY_OBJECT_OF` (72) | 2778 | yes | - | 19 |
 | `getRexxAndJava` | `GETRAJO` | `GET_REXX_AND_JAVA` (74) | 3335 | yes | - | 1 |
-| `getBSFManager` |  | `GET_BSF_MANAGER` (75) | 3318 | - | yes | 4 |
+| `getBSFManager` |  | `GET_BSF_MANAGER` (75) | 3318 | - | yes | 5 |
 | `getRexxEngine` |  | `GET_REXX_ENGINE` (76) | 3352 | yes | - | 1 |
 | `get_RII_id` |  | `GET_RII_ID` (77) | 4608 | yes | - | 0 |
 | `lookupBean` |  | `LOOKUP_BEAN` (79) | 3880 | yes | yes | 3 |
@@ -602,7 +602,7 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 
 | Routine | Table | Defined | Only if | Wrapped by | Refcard | Tests |
 |---|---:|---:|---|---|---|---:|
-| `BSF` | 9037 | 7273 |  | `xBSF` BSF.CLS:1056 | yes | 82 |
+| `BSF` | 9037 | 7273 |  | `xBSF` BSF.CLS:1056 | yes | 84 |
 | `BsfAttachToTID` | 9038 | 6542 |  |  | - | 3 |
 | `BsfCreateRexxProxy` | 9039 | 6617 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 17 |
 | `BsfRexxProxy` | 9040 | 6877 |  | `xBsfRexxProxy` BSF.CLS:1058 | yes | 8 |
@@ -724,7 +724,7 @@ Source: `org/oorexx/datergf/DTC.java`:56; class Javadoc: yes.
 | `public static final int FEBRUARY` | field | 221 | yes | 0 |
 | `public static final int MARCH` | field | 224 | yes | 0 |
 | `public static final int APRIL` | field | 227 | yes | 0 |
-| `public static final int MAY` | field | 230 | yes | 37 |
+| `public static final int MAY` | field | 230 | yes | 38 |
 | `public static final int JUNE` | field | 233 | yes | 0 |
 | `public static final int JULY` | field | 236 | yes | 0 |
 | `public static final int AUGUST` | field | 239 | yes | 0 |
@@ -812,7 +812,7 @@ Source: `org/oorexx/datergf/DateRGF.java`:155; class Javadoc: -.
 | `public static void main(String[])` | method | 414 | yes | n/a |
 | `public static org.oorexx.datergf.DateRGF valueOf(int, int)` | method | 554 | yes | n/a |
 | `public static org.oorexx.datergf.DateRGF valueOf(String)` | method | 624 | yes | n/a |
-| `public org.oorexx.datergf.DateRGF add(int)` | method | 705 | yes | 82 |
+| `public org.oorexx.datergf.DateRGF add(int)` | method | 705 | yes | 83 |
 | `public int subtract(org.oorexx.datergf.DateRGF)` | method | 731 | yes | 1 |
 | `public org.oorexx.datergf.DateRGF assign(org.oorexx.datergf.DateRGF)` | method | 745 | yes | 0 |
 | `protected void cD()` | method | 768 | yes | n/a |
@@ -855,13 +855,13 @@ Source: `org/oorexx/datergf/DateTimeRGF.java`:135; class Javadoc: yes.
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
 | `public static String version` | field | 143 | yes | n/a |
-| `public org.oorexx.datergf.DateRGF date` | field | 149 | yes | 52 |
-| `public org.oorexx.datergf.TimeRGF time` | field | 154 | yes | 10 |
+| `public org.oorexx.datergf.DateRGF date` | field | 149 | yes | 53 |
+| `public org.oorexx.datergf.TimeRGF time` | field | 154 | yes | 11 |
 | `public org.oorexx.datergf.DateTimeRGF()` | constructor | 159 | yes | 0 |
 | `public org.oorexx.datergf.DateTimeRGF(org.oorexx.datergf.DateRGF, org.oorexx.datergf.TimeRGF)` | constructor | 169 | yes | 0 |
 | `public org.oorexx.datergf.DateTimeRGF(int, int, int, int, int, int)` | constructor | 185 | yes | 0 |
 | `public org.oorexx.datergf.DateTimeRGF(int, int, int, int, int, int, int)` | constructor | 202 | yes | 0 |
-| `public org.oorexx.datergf.DateTimeRGF add(int, int)` | method | 235 | yes | 82 |
+| `public org.oorexx.datergf.DateTimeRGF add(int, int)` | method | 235 | yes | 83 |
 | `public int[] subtract(org.oorexx.datergf.DateTimeRGF)` | method | 281 | yes | 1 |
 | `public org.oorexx.datergf.DateTimeRGF assign(org.oorexx.datergf.DateTimeRGF)` | method | 306 | yes | 0 |
 | `public int compareTo(Object)` | method | 324 | yes | 3 |
@@ -887,7 +887,7 @@ Source: `org/oorexx/datergf/TimeRGF.java`:80; class Javadoc: yes.
 | `public static boolean showSecs` | field | 131 | yes | 0 |
 | `protected transient int hour` | field | 139 | yes | 0 |
 | `protected transient int minute` | field | 144 | yes | 0 |
-| `protected transient int second` | field | 149 | yes | 4 |
+| `protected transient int second` | field | 149 | yes | 6 |
 | `protected transient int millis` | field | 154 | yes | 0 |
 | `protected transient int raw_millis` | field | 180 | yes | 0 |
 | `public org.oorexx.datergf.TimeRGF()` | constructor | 187 | yes | 0 |
@@ -1204,7 +1204,7 @@ Source: `bsf4oorexx.dev/source_java/RexxCompiledScript.java`:79; class Javadoc: 
 | `public String getEditedScriptSource()` | method | 164 | yes | 0 |
 | `public RexxProxy getScriptObject()` | method | 176 | yes | 0 |
 | `public RexxProxy getPackageObject()` | method | 189 | yes | 0 |
-| `public Object eval(javax.script.ScriptContext) throws javax.script.ScriptException` | method | 265 | yes | 2 |
+| `public Object eval(javax.script.ScriptContext) throws javax.script.ScriptException` | method | 265 | yes | 3 |
 | `public RexxScriptEngine getEngine()` | method | 312 | yes | 0 |
 | `public <T> T getInterface(Class<T>)` | method | 346 | yes | 1 |
 | `public <T> T getInterface(Object, Class<T>)` | method | 422 | yes | 1 |
@@ -1262,7 +1262,7 @@ Source: `bsf4oorexx.dev/source_java/RexxEngine.java`:248; class Javadoc: -.
 | `protected boolean bJNITerminated` | field | 274 | yes | 0 |
 | `protected static String languageVersionString` | field | 415 | yes | 0 |
 | `protected long id` | field | 562 | - | n/a |
-| `public RexxEngine()` | constructor | - | implicit | 5 |
+| `public RexxEngine()` | constructor | - | implicit | 7 |
 | `public boolean isTerminated()` | method | 265 | yes | 0 |
 | `public static String getTerminateFixed()` | method | 287 | yes | 0 |
 | `public static void setTerminateFixed(String)` | method | 297 | yes | 0 |
@@ -1292,12 +1292,12 @@ Source: `bsf4oorexx.dev/source_java/RexxEngine.java`:248; class Javadoc: -.
 | `public Object getNil()` | method | 723 | yes | 3 |
 | `public long getInterpreterVersion()` | method | 744 | yes | 3 |
 | `public long getLanguageLevel()` | method | 764 | yes | 3 |
-| `public Object eval(String, int, int, Object) throws BSFException` | method | 799 | yes | 2 |
+| `public Object eval(String, int, int, Object) throws BSFException` | method | 799 | yes | 3 |
 | `public Object call(Object, String, Object[]) throws BSFException` | method | 886 | yes | n/a |
 | `public Object call(Object, String, Object[], Object) throws BSFException` | method | 897 | - | n/a |
 | `public Object call(RexxProxy, reflect.Method, Object[]) throws BSFException` | method | 915 | yes | n/a |
 | `public Object call(RexxProxy, Object, String, String, Object[]) throws BSFException` | method | 1073 | yes | n/a |
-| `public Object apply(String, int, int, Object, Vector, Vector) throws BSFException` | method | 1495 | yes | 3 |
+| `public Object apply(String, int, int, Object, Vector, Vector) throws BSFException` | method | 1495 | yes | 4 |
 | `public void declareBean(BSFDeclaredBean) throws BSFException` | method | 1740 | yes | 1 |
 | `public void undeclareBean(BSFDeclaredBean) throws BSFException` | method | 1757 | yes | 1 |
 | `public synchronized void terminate()` | method | 1787 | yes | 0 |
@@ -1412,7 +1412,7 @@ Source: `bsf4oorexx.dev/source_java/RexxProxy.java`:145; class Javadoc: -.
 | `protected String rexxObjectID` | field | 220 | yes | 0 |
 | `protected String rexxUserDataID` | field | 236 | yes | 0 |
 | `protected String bsfRegistryKey` | field | 274 | yes | 0 |
-| `protected RexxEngine rexxEngine` | field | 294 | yes | 5 |
+| `protected RexxEngine rexxEngine` | field | 294 | yes | 7 |
 | `protected Integer proxyHashCode(Object)` | method | 179 | - | 0 |
 | `protected Boolean proxyEquals(Object, Object)` | method | 185 | - | 0 |
 | `protected String proxyToString(Object)` | method | 190 | - | 0 |
@@ -1500,8 +1500,8 @@ Source: `bsf4oorexx.dev/source_java/RexxScriptEngine.java`:211; class Javadoc: y
 | `public RexxScriptEngine()` | constructor | 946 | yes | 1 |
 | `public javax.script.ScriptEngineFactory getFactory()` | method | 985 | yes | 1 |
 | `public javax.script.Bindings createBindings()` | method | 994 | yes | 0 |
-| `public Object eval(java.io.Reader, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1017 | yes | 2 |
-| `public Object eval(String, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1046 | yes | 2 |
+| `public Object eval(java.io.Reader, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1017 | yes | 3 |
+| `public Object eval(String, javax.script.ScriptContext) throws javax.script.ScriptException` | method | 1046 | yes | 3 |
 | `public javax.script.CompiledScript compile(java.io.Reader) throws javax.script.ScriptException` | method | 1104 | yes | 5 |
 | `public javax.script.CompiledScript compile(String) throws javax.script.ScriptException` | method | 1112 | - | 5 |
 | `public <T> T getInterface(Class<T>)` | method | 1422 | yes | 1 |

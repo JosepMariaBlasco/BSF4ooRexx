@@ -1610,8 +1610,8 @@ if (bDebug) System.err.println(this+" ===> RexxEngine.apply() - before: rexxInte
         obj=rexxInterface.jniRexxRunProgram(
                 rii_ID,                 // RexxInstance instance ID
                 2,                      // invocationType,         // 1=CallProgram, 2=CallProgramFromData, 3=LoadPackage, 4=LoadPackageFromData
-                lastSourceLocation,     // String  fileName,               // filename which contains the program to run
-                lastScriptCode,         // String  programData,            // Rexx code to execute; if given "fileName" denotes a (symbolic) name for this code
+                source,                 // String  fileName,               // filename which contains the program to run
+                script,                 // String  programData,            // Rexx code to execute; if given "fileName" denotes a (symbolic) name for this code
                 objArg               // Object[]args                    // arguments
                 );
 

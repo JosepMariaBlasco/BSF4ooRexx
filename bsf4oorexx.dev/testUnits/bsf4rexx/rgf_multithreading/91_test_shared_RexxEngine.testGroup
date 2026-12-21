@@ -1,0 +1,42 @@
+#!/usr/bin/env rexx
+/*
+   name:             91_test_shared_RexxEngine.testGroup
+   version:          1.0.0
+   date:             2026-12-21
+   purpose:          several Java threads may share one RexxEngine (they get
+                     the same one from the same BSFManager): a call to
+                     RexxEngine.apply() must run the program it was given,
+                     even if another thread uses the engine in the meantime
+*/
+
+  parse source . . fileSpec;
+
+  group = .TestGroup~new(fileSpec)
+  group~add(.testSharedRexxEngine)
+
+  if group~isAutomatedTest then return group
+
+  testResult = group~suite~execute~~print
+
+return testResult
+-- End of entry point.
+
+::requires "ooTest.frm"     -- load the ooRexxUnit classes
+::requires BSF.CLS
+
+::class "testSharedRexxEngine" subclass ooTestCase public
+
+::method "test_apply_while_apply"
+  self~assertEquals("first second", engineTest()~overlap(getManager(), .false))
+
+::method "test_apply_while_eval"
+  self~assertEquals("first second", engineTest()~overlap(getManager(), .true))
+
+::method "test_call_runs_the_last_program"
+  self~assertEquals("7 7", engineTest()~applyThenCall(getManager()))
+
+::routine engineTest
+  return bsf.import("rgf_multithreading.TestSharedEngine")
+
+::routine getManager
+  return bsf.wrap(bsf("getBsfManager"))     -- this Rexx instance's BSFManager
