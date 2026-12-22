@@ -207,8 +207,8 @@ kept in the repository; `scripts/run-tests.sh` writes them to
 ## To reproduce
 
 The CI (`.github/workflows/ci.yml`) runs the build and the third pass on
-every push: on Linux, on Java 21 and on Java 8 (with `LANG=C.UTF-8`); on
-Windows and macOS, on Java 21 (see *Windows and macOS* below). Locally:
+every push: on Linux and Windows, on Java 21 and on Java 8 (on Linux with
+`LANG=C.UTF-8`); on macOS, on Java 21 (see *Windows and macOS* below). Locally:
 
 ```sh
 scripts/setup-oorexx.sh                            # ooRexx's trunk, built from SVN, in /usr/local
@@ -268,6 +268,13 @@ systems build the same revision.
 macOS; on Windows 78 groups and 1248 tests, and the same 2 skipped. No
 failures, no errors (run 51000315575, ooRexx main/trunk r14244, test/trunk
 r14245). The tables above are from before.
+
+**Windows on Java 8**, since 22/12/2026: 78 groups and 1248 tests, no
+failures, no errors, the same 2 groups skipped, exactly as on Java 21 (run
+51021893695, Temurin 1.8.0_514). The library finds the JVM through
+`JAVA_HOME`, in `jre\bin\server`, with nothing else to set.
+`scripts/run-tests.sh` now asks Rexx which JVM it has loaded and stops if it
+is not the one the tests are meant for.
 
 On a machine of your own:
 
