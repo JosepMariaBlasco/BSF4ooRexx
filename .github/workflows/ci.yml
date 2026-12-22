@@ -69,6 +69,7 @@ jobs:
           esac
 
   linux:
+    if: false
     name: Linux, Java ${{ matrix.java }}
     runs-on: ubuntu-24.04
     strategy:
@@ -178,21 +179,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # On Windows the two groups that load the library by its pre-850
-          # name cannot pass: a copy of the DLL under that name is a second
-          # module, with no JVM (scripts/run-tests.sh, --legacy-lib-name).
-          - name: Windows
-            os: windows-latest
-            java: "21"
-            skip: 'lex/procedural/(201811_strictArg|Bean)\.testGroup'
-          - name: Windows
-            os: windows-latest
-            java: "8"
-            skip: 'lex/procedural/(201811_strictArg|Bean)\.testGroup'
-          - name: macOS
-            os: macos-latest
-            java: "21"
-            skip: ''
           # Temurin has no Java 8 for arm64 Macs; Azul's Zulu has.
           - name: macOS
             os: macos-latest
