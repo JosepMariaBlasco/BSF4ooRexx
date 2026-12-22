@@ -87,7 +87,8 @@ public class TestNestedEngines {
                 Vector args = new Vector(4);
                 args.add(testUnit);
                 args.add(rpArray);
-                args.add(new Integer(nrRexxThreads));
+                // args.add(new Integer(nrRexxThreads));
+                args.add(Integer.valueOf(nrRexxThreads));
                 args.add(threadName);
 
                 // create a new BSFManager, which will use a separate Rexx interpreter instance
