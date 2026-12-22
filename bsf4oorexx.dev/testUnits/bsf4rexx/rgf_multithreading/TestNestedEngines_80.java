@@ -100,7 +100,8 @@ public class TestNestedEngines_80 {
                 args.add(TestNestedEngines_80.testUnit);
 // System.err.println("Java -> run(): RexxStart, ...testUnit=["+TestNestedEngines_80.testUnit+"], threadName=["+threadName+"]");
                 args.add(rpArray);
-                args.add(new Integer(nrRexxThreads));
+                // args.add(new Integer(nrRexxThreads));
+                args.add(Integer.valueOf(nrRexxThreads));
                 args.add(threadName);
 
                 // create a new BSFManager, which will use a separate Rexx interpreter instance
