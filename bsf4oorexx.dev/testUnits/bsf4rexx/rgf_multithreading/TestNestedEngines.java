@@ -90,8 +90,10 @@ public class TestNestedEngines {
                 args.add(new Integer(nrRexxThreads));
                 args.add(threadName);
 
+                // create a new BSFManager, which will use a separate Rexx interpreter instance
+                BSFManager bmNew=new BSFManager();
                 // load the Rexx engine for this BSFManager instance
-                BSFEngine  rexx = bm.loadScriptingEngine("rexx");
+                BSFEngine  rexx = bmNew.loadScriptingEngine("rexx");
 
                 Object result=rexx.apply ("rexx", 0, 0,
                                           "::requires BSF.CLS",  // make sure BSF.CLS is loaded for processing arguments in next invocation
