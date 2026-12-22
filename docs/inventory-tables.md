@@ -48,7 +48,7 @@ Environment entries set by this package:
 | `BSF4REXX~bsf.dir` | attribute | get guarded class | 2032 | comment | - | 0 |
 | `BSF4REXX~bsf.dir` | attribute | set guarded class | 2035 | comment | - | 0 |
 | `BSF4REXX~unknown` | method | guarded class | 2041 | comment | n/a | n/a |
-| `BSF` | class |  | 2052 | comment | yes | 82 |
+| `BSF` | class |  | 2052 | comment | yes | 84 |
 | `BSF~init` | method | guarded class | 2059 | comment | n/a | n/a |
 | `BSF~rBSF` | attribute | guarded class | 2074 | comment | - | 0 |
 | `BSF~rBsfUninit4JavaBean` | attribute | guarded class | 2076 | comment | - | 0 |
@@ -539,7 +539,7 @@ The native routine `BSF` passes its first argument to `RexxAndJava.javaCallBSF()
 |---|---|---|---:|---|---|---:|
 | `getFieldValue` |  | `GET_FIELD_VALUE` (44) | 3370 | yes | yes | 6 |
 | `invoke` |  | `INVOKE` (46) | 3632 | yes | yes | 20 |
-| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4100 | yes | yes | 117 |
+| `registerBean` | `NEW` | `REGISTER_BEAN` (47) | 4100 | yes | yes | 119 |
 | `createArray` | `CREATEJAVAARRAY` | `CREATE_ARRAY_OBJECT` (50) | 2865 | yes | yes | 5 |
 | `arrayAt` |  | `ARRAY_AT` (51) | 2956 | yes | yes | 2 |
 | `arrayPut` |  | `ARRAY_PUT` (52) | 2964 | yes | yes | 3 |
@@ -602,9 +602,9 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 
 | Routine | Table | Defined | Only if | Wrapped by | Refcard | Tests |
 |---|---:|---:|---|---|---|---:|
-| `BSF` | 9037 | 7273 |  | `xBSF` BSF.CLS:1056 | yes | 82 |
+| `BSF` | 9037 | 7273 |  | `xBSF` BSF.CLS:1056 | yes | 84 |
 | `BsfAttachToTID` | 9038 | 6542 |  |  | - | 3 |
-| `BsfCreateRexxProxy` | 9039 | 6617 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 17 |
+| `BsfCreateRexxProxy` | 9039 | 6617 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 18 |
 | `BsfRexxProxy` | 9040 | 6877 |  | `xBsfRexxProxy` BSF.CLS:1058 | yes | 8 |
 | `BsfDetach` | 9041 | 6550 |  |  | - | 3 |
 | `BsfDoUnregisterRexxObject` | 9043 | 6382 |  |  | - | 0 |
@@ -627,7 +627,7 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 | `BsfApplyHotFixCrash` | 9067 | 6411 | `#ifdef HOT_FIX_CRASH` |  | - | 0 |
 | `BsfUninit4JavaBean` | 9070 | 8132 |  | `xBsfUninit4JavaBean` BSF.CLS:1059 | - | 0 |
 | `BsfTestPing` | 9071 | 8195 |  |  | - | 0 |
-| `BsfCommandHandler` | 9073 | 8254 |  |  | - | 3 |
+| `BsfCommandHandler` | 9073 | 8254 |  |  | - | 5 |
 
 ### 3.2 JNI functions (called by the Java side)
 
@@ -785,11 +785,11 @@ Source: `org/oorexx/datergf/DateFormatRGF.java`:147; class Javadoc: yes.
 | `public static String version` | field | 151 | yes | n/a |
 | `public static final String[] romanL` | field | 157 | yes | 0 |
 | `public static final String[] romanU` | field | 159 | yes | 0 |
-| `protected static char[] options` | field | 167 | yes | 0 |
+| `protected static char[] options` | field | 167 | yes | 3 |
 | `public org.oorexx.datergf.DateFormatRGF()` | constructor | - | implicit | 0 |
 | `public static String format(String, Object)` | method | 478 | yes | 0 |
 | `protected static int verify(char, char[])` | method | 792 | yes | 0 |
-| `protected static int pos(char, String, int)` | method | 809 | yes | 6 |
+| `protected static int pos(char, String, int)` | method | 809 | yes | 7 |
 | `public static void localize()` | method | 847 | yes | 0 |
 | `public static void localize(Locale)` | method | 849 | - | 0 |
 | `protected static int findFirstDigit(String)` | method | 1126 | yes | 0 |
@@ -812,7 +812,7 @@ Source: `org/oorexx/datergf/DateRGF.java`:155; class Javadoc: -.
 | `public static void main(String[])` | method | 414 | yes | n/a |
 | `public static org.oorexx.datergf.DateRGF valueOf(int, int)` | method | 554 | yes | n/a |
 | `public static org.oorexx.datergf.DateRGF valueOf(String)` | method | 624 | yes | n/a |
-| `public org.oorexx.datergf.DateRGF add(int)` | method | 705 | yes | 82 |
+| `public org.oorexx.datergf.DateRGF add(int)` | method | 705 | yes | 84 |
 | `public int subtract(org.oorexx.datergf.DateRGF)` | method | 731 | yes | 1 |
 | `public org.oorexx.datergf.DateRGF assign(org.oorexx.datergf.DateRGF)` | method | 745 | yes | 0 |
 | `protected void cD()` | method | 768 | yes | n/a |
@@ -861,7 +861,7 @@ Source: `org/oorexx/datergf/DateTimeRGF.java`:135; class Javadoc: yes.
 | `public org.oorexx.datergf.DateTimeRGF(org.oorexx.datergf.DateRGF, org.oorexx.datergf.TimeRGF)` | constructor | 169 | yes | 0 |
 | `public org.oorexx.datergf.DateTimeRGF(int, int, int, int, int, int)` | constructor | 185 | yes | 0 |
 | `public org.oorexx.datergf.DateTimeRGF(int, int, int, int, int, int, int)` | constructor | 202 | yes | 0 |
-| `public org.oorexx.datergf.DateTimeRGF add(int, int)` | method | 235 | yes | 82 |
+| `public org.oorexx.datergf.DateTimeRGF add(int, int)` | method | 235 | yes | 84 |
 | `public int[] subtract(org.oorexx.datergf.DateTimeRGF)` | method | 281 | yes | 1 |
 | `public org.oorexx.datergf.DateTimeRGF assign(org.oorexx.datergf.DateTimeRGF)` | method | 306 | yes | 0 |
 | `public int compareTo(Object)` | method | 324 | yes | 3 |
@@ -917,7 +917,7 @@ Source: `bsf4oorexx.dev/source_java/JavaDrawingHandler.java`:322; class Javadoc:
 | `public boolean bUseNames4canonical` | field | 616 | - | 0 |
 | `public boolean bUseInt4numbers` | field | 617 | - | 0 |
 | `public org.oorexx.handlers.jdor.JavaDrawingHandler()` | constructor | - | implicit | 2 |
-| `public Object handleCommand(Object, String, String)` | method | 713 | yes | 3 |
+| `public Object handleCommand(Object, String, String)` | method | 713 | yes | 5 |
 | `public static String[] getNonBlankWords(String, ArrayList<int[]>)` | method | 5207 | yes | 0 |
 | `public static ArrayList<int[]> getWordBoundaries(String, int)` | method | 5233 | yes | 0 |
 | `public static boolean checkBooleanValue(String)` | method | 5277 | yes | 0 |
@@ -994,7 +994,7 @@ Source: `bsf4oorexx.dev/source_java/AbstractDirectCommandHandler.java`:20; class
 |---|---|---:|---|---:|
 | `public AbstractDirectCommandHandler()` | constructor | - | implicit | 0 |
 | `public static void main(String[])` | method | 22 | - | n/a |
-| `public abstract Object handleCommand(Object, String, String)` | method | 27 | - | 3 |
+| `public abstract Object handleCommand(Object, String, String)` | method | 27 | - | 5 |
 
 #### `org.rexxla.bsf.engines.rexx.AbstractExitHandler` (class)
 
@@ -1014,7 +1014,7 @@ Source: `bsf4oorexx.dev/source_java/AbstractRedirectingCommandHandler.java`:20; 
 |---|---|---:|---|---:|
 | `public AbstractRedirectingCommandHandler()` | constructor | - | implicit | 0 |
 | `public static void main(String[])` | method | 22 | - | n/a |
-| `public abstract Object handleCommand(Object, String, String)` | method | 29 | - | 3 |
+| `public abstract Object handleCommand(Object, String, String)` | method | 29 | - | 5 |
 
 #### `org.rexxla.bsf.engines.rexx.ArrayWrapper` (class)
 
@@ -1187,7 +1187,7 @@ Source: `bsf4oorexx.dev/source_java/RexxCommandHandler.java`:42; class Javadoc: 
 |---|---|---:|---|---:|
 | `public static final String version` | field | 46 | yes | n/a |
 | `public default boolean isRedirectable()` | method | 53 | yes | 2 |
-| `public abstract Object handleCommand(Object, String, String)` | method | 70 | yes | 3 |
+| `public abstract Object handleCommand(Object, String, String)` | method | 70 | yes | 5 |
 | `public default String toString(Object, String)` | method | 79 | yes | n/a |
 
 #### `org.rexxla.bsf.engines.rexx.RexxCompiledScript` (class)
@@ -1301,8 +1301,8 @@ Source: `bsf4oorexx.dev/source_java/RexxEngine.java`:248; class Javadoc: -.
 | `public void declareBean(BSFDeclaredBean) throws BSFException` | method | 1740 | yes | 1 |
 | `public void undeclareBean(BSFDeclaredBean) throws BSFException` | method | 1757 | yes | 1 |
 | `public synchronized void terminate()` | method | 1787 | yes | 0 |
-| `public void halt() throws RexxException` | method | 1948 | yes | 0 |
-| `public int halt(String)` | method | 1973 | yes | 0 |
+| `public void halt() throws RexxException` | method | 1948 | yes | 1 |
+| `public int halt(String)` | method | 1973 | yes | 1 |
 | `public String registerBean(Object) throws RexxException` | method | 1996 | yes | 1 |
 | `public String registerBean(String, Object) throws RexxException` | method | 2019 | yes | 1 |
 | `public boolean unregisterBean(String) throws RexxException` | method | 2039 | yes | 3 |
@@ -1375,7 +1375,7 @@ Source: `bsf4oorexx.dev/source_java/RexxHandler.java`:61; class Javadoc: -.
 | Member | Kind | Line | Javadoc | Tests |
 |---|---|---:|---|---:|
 | `public static final String version` | field | 65 | yes | n/a |
-| `public default void raiseCondition(Object, String, String, Object[], Object)` | method | 80 | yes | 0 |
+| `public default void raiseCondition(Object, String, String, Object[], Object)` | method | 80 | yes | 2 |
 | `public default void raiseException(Object, long, Object[])` | method | 98 | yes | 3 |
 | `public default void raiseException0(Object, long)` | method | 112 | yes | 0 |
 | `public default void raiseException1(Object, long, String)` | method | 127 | yes | 0 |
