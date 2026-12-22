@@ -1,0 +1,30 @@
+name: Zulu 8 probe (temporary)
+on:
+  push:
+    branches: [ci/macos-java8]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - id: jdk8
+        uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: "8"
+      - name: What is wrong with it
+        run: |
+          set +e
+          J='${{ steps.jdk8.outputs.path }}'; L="$J/jre/lib/server/libjvm.dylib"
+          sw_vers; uname -m; env | grep -iE 'java|dyld'
+          ls -la "$J" "$J/bin/java" "$L"
+          "$J/bin/java" -version; echo "java rc=$?"
+          "$J/jre/bin/java" -version; echo "jre java rc=$?"
+          file "$J/bin/java" "$L"
+          otool -L "$L"; otool -l "$L" | grep -A4 -E 'LC_RPATH|BUILD_VERSION|VERSION_MIN'
+          codesign -v "$L"; echo "codesign rc=$?"; xattr -l "$L"
+          python3 -c "import ctypes,sys; ctypes.CDLL(sys.argv[1]); print('dlopen ok')" "$L"
+          log show --last 2m --predicate 'eventMessage CONTAINS "libjvm" OR eventMessage CONTAINS "AMFI"' 2>/dev/null | tail -15
+          exit 0
