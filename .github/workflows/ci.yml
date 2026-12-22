@@ -235,17 +235,6 @@ jobs:
       - name: Tests
         run: scripts/run-tests.sh --display none --legacy-lib-name
 
-      - name: The testUnits batch files, with cmd (temporary)
-        if: runner.os == 'Windows'
-        run: |
-          . build/dist/env.sh; unset JAVA_TOOL_OPTIONS
-          FW="$(ls -d "$PWD"/build/deps/ootest-r* | tail -1)"; export PATH="$PATH:$FW:$FW/framework"
-          cd bsf4oorexx.dev/testUnits
-          printf '%s\r\n' '@echo off' 'call setEnv4bsf4rexx.cmd' 'pushd bsf4rexx\commandHandlers' 'call compileJava.cmd' 'popd' 'pushd concurrency' 'call compileJava.cmd' 'popd' 'call run_commandHandlers.cmd' 'echo RC-commandHandlers=%errorlevel%' 'call run_concurrency.cmd -Druns=5 -Dthreads=4' 'echo RC-concurrency=%errorlevel%' > try.cmd
-          cmd //c try.cmd 2>&1 | tee try.log
-          taskkill //F //IM rxapi.exe > /dev/null 2>&1 || true
-          grep -q 'Tests ran: *11' try.log && grep -q 'RC-concurrency=0' try.log && grep -q 'runs with failures: 0/5' try.log
-
       - name: Test logs
         if: always()
         uses: actions/upload-artifact@v6
