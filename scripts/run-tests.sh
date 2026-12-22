@@ -82,10 +82,13 @@ unset JAVA_TOOL_OPTIONS   # the tests need no network; keeps the logs clean
 JAVAC="$JAVA_HOME/bin/javac"   # the build's JDK compiles the test helpers (--release 8)
 if [ -n "${TEST_JAVA_HOME:-}" ]; then
   JAVA_HOME="$(nat "$TEST_JAVA_HOME")"; export JAVA_HOME
-  # not the build JDK's directories: a mixed path makes the JVM fail to start
-  if [ "$OS" = linux ]; then
-    export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
-  fi
+  # not the build JDK's directories: on Linux a mixed path makes the JVM fail
+  # to start; on macOS DYLD_LIBRARY_PATH wins even over a full path, so that
+  # both Rexx and bin/java would get the build JDK's libjvm.dylib
+  case "$OS" in
+    linux) export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server" ;;
+    macos) export DYLD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/lib:$JAVA_HOME/jre/lib/server:$JAVA_HOME/jre/lib" ;;
+  esac
 fi
 JVERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | grep -m1 " version ")
 

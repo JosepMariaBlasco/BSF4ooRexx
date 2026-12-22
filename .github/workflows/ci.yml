@@ -172,7 +172,6 @@ jobs:
           retention-days: 1
 
   other:
-    if: false
     name: ${{ matrix.name }}, Java ${{ matrix.java }}
     needs: oorexx-sources
     runs-on: ${{ matrix.os }}
