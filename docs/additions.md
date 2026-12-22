@@ -10,6 +10,12 @@ On 21/12/2026 the directory of the two command-handler groups (and the Java
 package of their helper) was renamed from `additions` to `commandHandlers`,
 a name that makes sense outside this branch.
 
+**Since SVN r1140 (21/12/2026) the three test additions below are in
+BSF4ooRexx itself**, identical to the ones here: the author applied the
+patch with them. What stays only in this branch is what runs
+`ConcurrencyTest` in the CI (`scripts/run-concurrency-test.sh` and its step
+in `ci.yml`) and this file.
+
 ## Test group `CommandHandlerConditions` (21/10/2026)
 
 `bsf4oorexx.dev/testUnits/bsf4rexx/commandHandlers/`: a Java command handler
