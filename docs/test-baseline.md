@@ -248,11 +248,26 @@ systems build the same revision.
   already loaded. On Windows a copy under another name is a second module
   with its own state: the groups fail with *No JVM available for this Rexx
   interpreter instance* (run 49267981387).
-- **macOS: `lex/procedural/sleep` `TEST_2`** expects `BSF("sleep", 1)` to
-  take between 0.9 and 1.1 seconds, and failed once (run 49270586638) on a
-  loaded runner; it passed in the next run. A timing test, not a defect.
-- **macOS runners**: once (run 49263715670) GitHub found no `macos-latest`
-  runner in 17 minutes and cancelled the job ("capacity constraints").
+- **The `sleep` tests can fail on a loaded runner.** They expect a pause to
+  take what it says, give or take 0.1 seconds. They pass when run again: a
+  timing test, not a defect. Seen so far:
+  - `lex/procedural/sleep` `TEST_2` (1 second) on macOS, 14/12/2026 (run
+    49270586638);
+  - `lex/procedural/sleep` `TEST_1` (0.5 seconds) on macOS, 14/12/2026
+    (first attempt of run 49311114325);
+  - `lex/oo/sleep` `TEST_1` (0.5 seconds) on Windows, twice on 21/12/2026
+    (first attempts of runs 50851959963 and 50851967022).
+- **macOS runners**: now and then GitHub finds no `macos-latest` runner in
+  about 15 minutes and cancels the job before its first step ("capacity
+  constraints"), which turns the whole run red. Run the job again. Seen on
+  14/12/2026 (runs 49263715670 and 49314447024), 18/12/2026 (50269828690)
+  and 22/12/2026 (51002172642 and 51003254531).
+
+**Since SVN r1140 (21/12/2026)** the suite has two more groups, in
+`commandHandlers/`: 80 groups and 1269 tests on Linux (Java 21 and 8) and
+macOS; on Windows 78 groups and 1248 tests, and the same 2 skipped. No
+failures, no errors (run 51000315575, ooRexx main/trunk r14244, test/trunk
+r14245). The tables above are from before.
 
 On a machine of your own:
 
