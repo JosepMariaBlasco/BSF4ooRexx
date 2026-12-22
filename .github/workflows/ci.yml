@@ -243,7 +243,18 @@ jobs:
 
       - name: Tests
         run: |
-          if [ "${{ matrix.java }}" = 8 ]; then export TEST_JAVA_HOME='${{ steps.jdk8.outputs.path }}'; fi
+          if [ "${{ matrix.java }}" = 8 ]; then
+            TEST_JAVA_HOME='${{ steps.jdk8.outputs.path }}'
+            # Zulu on macOS: setup-java's path may not be where the JDK is.
+            if [ "$RUNNER_OS" = macOS ] && [ ! -x "$TEST_JAVA_HOME/bin/java" ]; then
+              root="${TEST_JAVA_HOME%/Contents/Home}"
+              ls -la "$root" "$root/Contents" "$TEST_JAVA_HOME" || true
+              find "$root" -name 'libjvm.dylib' -o -path '*bin/java'
+              jvm="$(find "$root" -path '*/jre/lib/server/libjvm.dylib' | head -1)"
+              TEST_JAVA_HOME="${jvm%/jre/lib/server/libjvm.dylib}"
+            fi
+            export TEST_JAVA_HOME
+          fi
           scripts/run-tests.sh --display none --legacy-lib-name
 
       - name: Test logs
