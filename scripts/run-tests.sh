@@ -87,7 +87,7 @@ if [ -n "${TEST_JAVA_HOME:-}" ]; then
     export LD_LIBRARY_PATH="$OUT/dist:$OOREXX_HOME/lib:$JAVA_HOME/lib/server:$JAVA_HOME/jre/lib/amd64/server"
   fi
 fi
-JVERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | head -1)
+JVERSION=$("$JAVA_HOME/bin/java" -version 2>&1 | grep -m1 " version ")
 
 T="$OUT/tests/$MODE-$FRAMEWORK$([ "$LEGACY" = 1 ] && echo -legacylib)$([ -n "${TEST_JAVA_HOME:-}" ] && echo "-$(basename "$TEST_JAVA_HOME")")"
 rm -rf "$T"; mkdir -p "$T/logs"
@@ -151,6 +151,20 @@ else
 fi
 echo "test framework: $FRAMEWORK ($FW); display: $MODE; legacy lib name: $LEGACY; time limit: ${LIMIT}s per group"
 echo "JVM: $JVERSION ($JAVA_HOME)"
+
+# Rexx loads the JVM itself (it looks in JAVA_HOME, then wherever the system
+# finds one): ask it which one it got, so that a machine with several JDKs
+# cannot run the tests on another without anybody noticing.
+cat > "$T/jvm.rex" <<'EOS'
+say "java.version:" bsf.loadClass("java.lang.System")~getProperty("java.version")
+::requires BSF.CLS
+EOS
+LOADED="$("$TIMEOUT" 60 rexx "$(nat "$T/jvm.rex")" 2> "$T/jvm.err" | tr -d '\r' | sed -n 's/^java.version: //p')"
+echo "JVM loaded by Rexx: ${LOADED:-none}"
+case "$JVERSION" in
+  *"\"$LOADED\""*) ;;
+  *) echo "Rexx did not load the JVM the tests are meant for"; cat "$T/jvm.err"; exit 1 ;;
+esac
 
 run_group() {   # $1 = group path relative to $TU
   if [ "$MODE" = xvfb ]; then
