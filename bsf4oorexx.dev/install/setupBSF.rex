@@ -7,6 +7,27 @@
    Date:    2006-01-07
    Version: 1.50
    Changed:
+            2026-12-31  - if there is no library for a system, then also tell about the zip file with the
+                          libraries for other systems
+            2026-12-30  - more operating systems and processors: new routine getLibraryName() determines
+                          the library in "lib" from the operating system, the bitness and Java's "os.arch"
+                          (e.g. "libBSF4ooRexx850.so-64-ppc64le", "libBSF4ooRexx850.so-64-amd64-freebsd");
+                          so far any unknown 64-bit Unix got the Linux library for Intel/AMD
+                        - Windows: use "BSF4ooRexx850.dll-64-arm64" on ARM64 (got "-64-amd64" so far)
+                        - if there is no library for a system, then stop and tell how to create it
+                        - FreeBSD: sed needs an argument for "-i", FreeBSD, OpenBSD: "ldconfig -m" (otherwise
+                          all other directories get lost); NetBSD, Solaris, AIX: no "ldconfig"; OpenBSD,
+                          Solaris, AIX: "ln", "cp", "rm", "mkdir" have no option "-v"
+                        - Unix: create "/opt/BSF4ooRexx850" before linking libjvm.so into it (the link could not
+                          be created on a new system), uninstall removes that link
+                        - Linux: only one "ldconfig" for all directories, the second one removed those of the first
+                          one; "/etc/ld.so.conf.d/bsf4oorexx850.conf" keeps "/usr/local/lib" for the next
+                          "ldconfig" (Fedora, AlmaLinux, ... do not search it by default)
+                        - getPath2JavaDll(): look in "zero" and "minimal" as well (Java for processors without a
+                          just-in-time compiler); take the shortest path (Alpine Linux: links to itself, "jre/jre/...")
+                        - Unix: use "find -exec" instead of "find -execdir", which not all systems have
+                        - Linux: set the x-bit for the supplied "xdg-*" scripts ("Permission denied" on systems
+                          without xdg-utils)
             2026-12-29  - Unix: create "/usr/local/bin" and "/usr/local/lib" before linking/copying
                           into them (a new Mac has no "/usr/local/lib")
                         - MacOSX: link/copy "libBSF4ooRexx850.dylib" to ooRexx' own lib directory
@@ -623,6 +644,15 @@ do
    cmd.eUseSymbolicLink? = .true /* 2021-07-17, rgf: controls whether to copy or to create a symbolic link to/in /usr/local/{bin|lib}*/
    cmd.eSymbolicLink="ln -sfv"   /* symbolic, force, verbose: sourceFilePath targetFilePath (= symbolic link)  */
    cmd.eDelete="rm -fv"
+   cmd.eMkdir="mkdir -pvm 755"
+   if wordpos(cmd.eOperatingSystem, "OPENBSD SUNOS AIX")>0 then   -- 2026-12-30: no option "-v" (verbose)
+   do
+      cmd.eCopy  ="cp -pf"
+      cmd.eLink  ="ln -f"
+      cmd.eSymbolicLink="ln -sf"
+      cmd.eDelete="rm -f"
+      cmd.eMkdir ="mkdir -pm 755"
+   end
    cmd.eChown="chown" cmd.eChownUserGroup   -- command to change the owner of the generated un/install scripts
    cmd.eChownOfSymbolicLink="chown -h" cmd.eChownUserGroup -- command to change the owner of the generated un/install scripts
 
@@ -702,10 +732,14 @@ do
    cmd.eAdd2setEnvironment.2="if [ -f" cmd.eSetEnvironmentScriptName "];" -
                              "then ." cmd.eSetEnvironmentScriptName "; fi #" cmd.eInstallationNeedle
 
-   if cmd.eIsMacOSX then --rgf, 2011-03-01: sed on MacOSX works differently, cf. <http://blog.mpdaugherty.com/2010/05/27/difference-with-sed-in-place-editing-on-mac-os-x-vs-linux/>
+   if cmd.eIsMacOSX | cmd.eOperatingSystem="FREEBSD" then --rgf, 2011-03-01: sed on MacOSX works differently, cf. <http://blog.mpdaugherty.com/2010/05/27/difference-with-sed-in-place-editing-on-mac-os-x-vs-linux/>
       cmd.e_sed_delete_profile ="sed -i '' '/"cmd.eInstallationNeedle"/d'"
    else
+   do
       cmd.e_sed_delete_profile ="sed -i '/"cmd.eInstallationNeedle"/d'"   -- 2010-03-19: sed command to delete entries from profile(s)
+      if cmd.eOperatingSystem="SUNOS", SysFileExists("/usr/gnu/bin/sed") then    -- 2026-12-30: Solaris' own sed has no "-i"
+         cmd.e_sed_delete_profile="/usr/gnu/bin/"cmd.e_sed_delete_profile
+   end
 
    cmd.eSetExecutable    ="chmod 755"     /* set executable for all (user, group, other)  */
    if cmd.eIsMacOSX then
@@ -716,17 +750,7 @@ do
       if cmd.eBinDir="" then
          cmd.eBinDir="/usr/local/bin"  /* directory where executables reside     */
 
-      --   when cmd.eBitness=32 then cmd.eDll.sourcePath="lib/libBSF4ooRexx.dylib-32-x86"    -- no 32-bit support anymore!
-      if cmd.eBitness=64 then
-      do
-          if j.os.arch='arm' | j.os.arch='arm64' | j.os.arch='aarch64' then
-              cmd.eDll.sourcePath="lib/libBSF4ooRexx850.dylib-64-arm64"
-          else if j.os.arch='x86_64' then
-              cmd.eDll.sourcePath="lib/libBSF4ooRexx850.dylib-64-x86_64"
-          else -- default to universal which includes arm64 and x86_64
-              cmd.eDll.sourcePath="lib/libBSF4ooRexx850.dylib-universal"
-      end
-      else cmd.eDll.sourcePath="lib/panic-unknown-bitness-"cmd.eBitness
+      cmd.eDll.sourcePath="lib/"getLibraryName(cmd.eDLL, cmd.eOperatingSystem, cmd.eBitness, j.os.arch)
    end
    else
    do
@@ -736,32 +760,7 @@ do
       if cmd.eBinDir="" then
          cmd.eBinDir="/usr/local/bin"        /* directory where executables reside     */
 
-      select      -- determine location and name of library to use
-         when cmd.eBitness=32   then
-         do
-            if j.os.arch='arm'  then cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-32-arm32"
-                                else cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-32-x86"
-         end
-         when cmd.eBitness=64    then
-         do
-            if j.os.arch='s390x'    then
-               cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-64-s390x"
-            else if j.os.arch='arm' | j.os.arch='aarch64' | j.os.arch='arm64' then    -- Linux
-            do
-               if sysFileExists("lib/libBSF4ooRexx850.so-64-aarch64") then
-                  cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-64-aarch64"
-               else
-                  cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-64-arm64"
-            end
-            else -- Intel/AMD
-               cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-64-amd64"
-         end
-
-         when j.os.arch~caselessAbbrev('aix') then
-                                     cmd.eDll.sourcePath="lib/libBSF4ooRexx850.so-64-aix"
-
-         otherwise                   cmd.eDll.sourcePath="lib/panic-unknown-bitness-"cmd.eBitness"-arch-"j.os.arch
-      end
+      cmd.eDll.sourcePath="lib/"getLibraryName(cmd.eDLL, cmd.eOperatingSystem, cmd.eBitness, j.os.arch)
    end
 
    /*  cmd.eQuote=''                 /* no quoting of file names for Unix      */ */
@@ -808,11 +807,7 @@ do
    cmd.eSetEnvironmentScriptName="setEnvironment4BSF.cmd"
    cmd.eDLL="BSF4ooRexx850.dll"     /* define name of dynamic link library    */
 
-   select
-      when cmd.eBitness=32 then cmd.eDll.sourcePath="lib\BSF4ooRexx850.dll-32-x86"
-      when cmd.eBitness=64 then cmd.eDll.sourcePath="lib\BSF4ooRexx850.dll-64-amd64"
-      otherwise                 cmd.eDll.sourcePath="lib\panic-unknown-bitness-"cmd.eBitness
-   end
+   cmd.eDll.sourcePath="lib\"getLibraryName(cmd.eDLL, cmd.eOperatingSystem, cmd.eBitness, j.os.arch)
 
    if cmd.eBinDir="" then
       cmd.eBinDir=getRexxDir()   /* directory where executables reside     */
@@ -849,6 +844,23 @@ do
 end
 
 cmd.eRexxDispatch= "org.rexxla.bsf.RexxDispatcher" cmd.eAllArguments
+
+if \SysFileExists(cmd.eDll.sourcePath) then
+do
+   say "PANIC: there is no BSF4ooRexx850 library for this system:" pp(cmd.eDll.sourcePath)
+   say "       operating system" pp(cmd.eOperatingSystem)", ooRexx" cmd.eBitness"-bit, Java's os.arch" pp(j.os.arch)
+   say
+   say "Libraries for other systems (Alpine Linux, FreeBSD, NetBSD, Solaris, Linux on LoongArch, MIPS, Power and"
+   say "RISC-V) are in the zip file 'BSF4ooRexx_other-systems_v850-YYYYMMDD.zip'. Please get it from the latest"
+   say "download directory for BSF4ooRexx850 at <https://sourceforge.net/projects/bsf4oorexx/files/GA/>."
+   say "If the library named above is in it, then copy it to the directory 'lib' and run 'setupBSF.rex' again."
+   say
+   say "Otherwise the library can be compiled with 'source_cc/CMakeLists.txt' of BSF4ooRexx850 (needs a C++"
+   say "compiler and cmake), then copy it to the file named above and run 'setupBSF.rex' again."
+   say
+   say "aborting ..."
+   exit -1
+end
 
 if cmd.eBitness>0 then  -- copy the appropriate DLL/shared library into super directory
 do
@@ -931,6 +943,43 @@ call info                  /* tell user what one can do now                   */
 exit
 
 
+/* 2026-12-30, rgf: returns the name of the library to use from the "lib" directory: name-bitness-processor, for all
+   operating systems other than Linux, macOS and Windows also "-system"; processors not known here are named as Java
+   reports them in "os.arch", hence adding a library for another processor or operating system to "lib" is enough    */
+getLibraryName: procedure
+  parse arg dllName, opSys, bitness, osArch
+  opSys =opSys~lower
+  osArch=osArch~lower
+
+  select
+     when wordpos(osArch, "amd64 x86_64 x64")>0, bitness=64 then arch="amd64"
+     when wordpos(osArch, "aarch64 arm64 arm")>0, bitness=64 then arch="arm64"
+     when wordpos(osArch, "x86 i386 i486 i586 i686 pentium amd64 x86_64")>0, bitness=32 then arch="x86"
+     when osArch~abbrev("arm"), bitness=32 then arch="arm32"
+     when osArch="loong64" then arch="loongarch64"
+     otherwise arch=osArch      -- e.g. "ppc64le", "riscv64", "s390x"
+  end
+
+  if opSys~left(1)="w" then return dllName"-"bitness"-"arch     -- Windows
+
+  if opSys="darwin" | opSys~left(3)="mac" then                  -- macOS
+  do
+     if arch="amd64" then arch="x86_64"
+     libName=dllName"-"bitness"-"arch
+     if SysFileExists("lib/"libName)=.false then libName=dllName"-universal"   -- includes arm64 and x86_64
+     return libName
+  end
+
+  libName=dllName"-"bitness"-"arch
+  if opSys="linux" then
+  do
+     if SysFileTree("/lib/ld-musl-*", "musl.", "FO")=0, musl.0>0 then       -- e.g. Alpine Linux: another C library
+        libName=libName"-musl"
+     return libName
+  end
+  return libName"-"opSys                                        -- e.g. "freebsd", "netbsd", "openbsd", "sunos", "aix"
+
+
 /* create the install script: this will copy the BSF4Rexx jar-file and dynamic link library
    to the appropriate Java extension directory; in effect using BSF4Rexx as a genuine extension
    to Java;
@@ -1006,7 +1055,7 @@ createInstallScript: procedure expose j. cmd. path.
      do dir over localDirs
         call lineout fn, "if ! [ -d" dir "] ; then "
         call lineout fn, "   " cmd.eEcho qc("creating" dir "...")
-        call lineout fn, "    mkdir -pvm 755" dir
+        call lineout fn, "   " cmd.eMkdir dir
         call lineout fn, "fi"
      end
      call lineout fn, ""
@@ -1123,9 +1172,13 @@ createInstallScript: procedure expose j. cmd. path.
         -- on Linux this needs to be a symbolic link, such that the JVM can find its Java home
         tmpCmd=cmd.eSymbolicLink tmpPath2libjvm tmpTgt
 
+        call lineout fn, cmd.eMkdir "/opt/BSF4ooRexx850"        -- 2026-12-30: may not exist yet
         call lineout fn, cmd.eEcho qc(tmpCmd)
         call lineout fn, tmpCmd
         call lineout fn, cmd.eChownOfSymbolicLink  tmpTgt
+
+        call lineout ui, cmd.eDelete tmpTgt
+        call lineout ui, "rmdir /opt/BSF4ooRexx850 2>/dev/null" -- removed only, if empty
 
         call lineout fn, ""
      end
@@ -1153,7 +1206,7 @@ createInstallScript: procedure expose j. cmd. path.
          else
             call lineout fn, cmd.eChown tmpTgt
 
-         tmpCmd="rm -fv" cmd.eBinDir"/"filespec("Name", binFile)
+         tmpCmd=cmd.eDelete cmd.eBinDir"/"filespec("Name", binFile)
          call lineout ui, cmd.eEcho qc(tmpCmd)
          call lineout ui, tmpCmd
      end
@@ -1167,22 +1220,34 @@ createInstallScript: procedure expose j. cmd. path.
             cmdLDconfig="/sbin/ldconfig"
          else                 -- fallback that may yield a runtime error "command not found"
             cmdLDconfig="ldconfig"
+
+         if wordpos(cmd.eOperatingSystem, "FREEBSD OPENBSD")>0 then     -- 2026-12-30: merge, do not replace
+            cmdLDconfig=cmdLDconfig "-m"
+         else if wordpos(cmd.eOperatingSystem, "NETBSD SUNOS AIX")>0 then -- 2026-12-30: there is no ldconfig
+            cmdLDconfig="# ldconfig"
+
             -- only work on existing lib directories
          tmpCmd=cmdLDconfig
          do libDir over .array~of("/usr/local/lib", "/usr/local/lib32",  "/usr/local/lib64", "/opt/BSF4ooRexx850", "/usr/lib", "/usr/lib32", "/usr/lib64")
             if sysFileExists(libDir) then tmpCmd = tmpCmd libDir  -- lib directory exists, add it
          end
 
-            -- a separate ldconfig targeting the libjvm.so directory we link to /opt/BSF4ooRexx
-         tmpCmd2 = cmdLDconfig enquote(cmd.ePath2JavaDLL)
+            -- the libjvm.so directory we link to /opt/BSF4ooRexx850; 2026-12-30: must be the same ldconfig,
+            -- because each ldconfig creates its cache anew, i.e. removes the directories of the previous one
+         tmpCmd = tmpCmd enquote(cmd.ePath2JavaDLL)
+
+         if cmd.eOperatingSystem="LINUX" then   -- 2026-12-30: make sure that a later ldconfig keeps the directory
+         do
+            ldConf="/etc/ld.so.conf.d"
+            call lineout fn, "[ -d" ldConf "] && echo" cmd.eLibDir ">" ldConf"/bsf4oorexx850.conf"
+            call lineout ui, cmd.eDelete ldConf"/bsf4oorexx850.conf"
+         end
 
          call lineout fn, cmd.eEcho qc(tmpCmd)
          call lineout fn, tmpCmd
-         call lineout fn, tmpCmd2
          call lineout fn, ""
          call lineout ui, cmd.eEcho qc(tmpCmd)
          call lineout ui, tmpCmd
-         call lineout ui, tmpCmd2
          call lineout ui, ""
 
             -- create icons and menu (2010-08-20, 2011-03-27)
@@ -1836,7 +1901,7 @@ getJavaProps: procedure expose cmd. path.
 getPath2JavaDll: procedure expose j. cmd. path.
    tmpStr=j.java.home
 
-   parts="client hotspot classic server jrockit cacao"  /* look in these directories  */
+   parts="client hotspot classic server jrockit cacao zero minimal"  /* look in these directories  */
 
       /* removed search for [lib]javai.{so|dll}, as Java 1.1.8 is not supported anymore */
    if cmd.eIsUnix=1 then            /* Unix           */
@@ -1860,12 +1925,14 @@ getPath2JavaDll: procedure expose j. cmd. path.
       do
          do k=1 to words(parts)
             p=j.file.separator || word(parts, k) || j.file.separator    /* get word       */
+            found=""                /* shortest path found, 2026-12-30: links may lead to the same directory again */
             do m=1 to files.0       /* iterate over files found   */
                if pos(p, files.m)>0 then
                do
-                  return substr(files.m, 1, lastpos(j.file.separator, files.m)-1)
+                  if found="" | length(files.m)<length(found) then found=files.m
                end
             end
+            if found<>"" then return substr(found, 1, lastpos(j.file.separator, found)-1)
          end
       end
    end
@@ -2520,7 +2587,7 @@ syntax:
 
             /* make all executable files executable: */
       chunk1="find .."   -- leadin, start from parent directory
-      chunk2="-type f -execdir chmod ugo+x '{}' \;"   /* make sure executable gets set for all */
+      chunk2="-type f -exec chmod ugo+x '{}' \;"   /* make sure executable gets set for all */
       tmpStr=""
       do ext over .array~of("sh", "so", "rex", "rexx", "rxj", "rxo", "rexxj", "jrexx", "cls", "frm", "orx", "testGroup", "testUnit", "exe", "class", "cmd", "py", "js", "nrx", "jacl")
          if tmpStr="" then tmpStr =           '-iname "*'ext'"'
@@ -2532,6 +2599,8 @@ syntax:
       cmd = chunk1 "\(" tmpStr "\)" chunk2   -- build command
       say "setupBSF.rex: line #" pp(.line) cmd  -- show command (for logging)
       cmd                                    -- let the shell run the command
+
+      "chmod 775 linux/resources/xdg-utils/scripts/xdg-*" -- 2026-12-30: these scripts have no file extension
    end
    else  /* just make sure that all (possibly newly created) .sh-files in the current directory get set to: 775 */
    do

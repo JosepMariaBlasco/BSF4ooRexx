@@ -783,9 +783,11 @@ if (bDebug) System.err.println(this+".set_rii_ID(new_rii_ID=["+new_rii_ID+"])");
     static private ConcurrentHashMap<String,RAJBean> rajRegistry=new ConcurrentHashMap<String,RAJBean>();
     // static private ConcurrentHashMap<String,RAJBean> rajRegistry=new ConcurrentHashMap<String,RAJBean>(5000);
 
-// ---rgf 2022-07-20: since using ConcurrentHashMap() there is no need to synchronize anymore
-//    /** Lock used when adding, removing Java objects or changing their reference counters. */
-//    final static private Object lockRajRegistry=new Object();
+    /** Lock used when adding, removing Java objects or changing their reference counters.
+     *  ConcurrentHashMap makes each single call atomic, but registerBean, unregisterBean and
+     *  makeBeanName do several (get, then put or remove; refCount+=1 and -=1; spilloverCounter++),
+     *  which several Rexx interpreter instances on several threads must not interleave. */
+    final static private Object lockRajRegistry=new Object();
 
 
     /** Field used, if System.identityHashCode() returns duplicate values in method
@@ -4647,7 +4649,7 @@ if (bDebug) System.err.println("RexxAndJava()::UNREGISTER_BEAN(): b) unregister=
 
                    String str="";
 
-                   //rgf20220720 synchronized (lockRajRegistry)
+                   synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
                    {
                        RAJBean bean=rajRegistry.get(beanName);   // get bean
                        {
@@ -5363,7 +5365,7 @@ if (bDebug) System.err.println(rajo+".lookupBean():     beanName=\""+beanName+"\
 
         RAJBean bean=null;
         String  trueBeanName=beanName;
-        //rgf20220720 synchronized (lockRajRegistry)
+        synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
         {
             bean=rajRegistry.get(beanName);
 
@@ -5486,7 +5488,7 @@ if (bDebug)
     System.err.print(rajo+".registerBean(beanName=["+beanName+"], object=["+object+"]: ");
 }
 
-        //rgf20220720 synchronized (lockRajRegistry)
+        synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
         {
             RAJBean bean = rajRegistry.get( beanName );  // already registered?
             if (bean==null)                  // we need to create the bean
@@ -5547,7 +5549,7 @@ if (bDebug)
     System.err.println("RAJ.-RAW-rawRegisterBean(beanName=["+beanName+"], object=["+object+"]: ");
 }
         RAJBean bean = null;
-        //rgf20220720 synchronized (lockRajRegistry)
+        synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
         {
             bean=rajRegistry.get( beanName );  // already registered?
             if (bean==null)                  // we need to create the bean
@@ -5589,7 +5591,7 @@ if (bDebug==true) System.err.println("RAJ:   ===> RexxAndJava.getBeanRefCount("+
 
         RAJBean bean = null;
 
-        //rgf20220720 synchronized (lockRajRegistry)
+        synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
         {
             bean = rajRegistry.get( beanName );
             if (bean==null)     // not in registry
@@ -5641,7 +5643,7 @@ if (bDebug) // testing; TODO: remove
 }
             RAJBean bean = null;
 
-            //rgf20220720 synchronized (lockRajRegistry)
+            synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
             {
                 bean = rajRegistry.get( beanName );
 // if (bDebugRefCounter && (bean.refCount>3 || rajRegistryToWatch.get(beanName)!=null))
@@ -5730,7 +5732,7 @@ System.err.println("RAJ:   ===> RexxAndJava.unregisterBean4JNI("+beanName+") ...
 
         RAJBean bean = null;
 
-        //rgf20220720 synchronized (lockRajRegistry)
+        synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes
         {
             bean = rajRegistry.get( beanName );
 // if (bDebugRefCounter && (bean.refCount>3 || rajRegistryToWatch.get(beanName)!=null))
@@ -5900,7 +5902,7 @@ if (bDebug) System.err.println("makeString4Rexx(): returning -> registerBean(raj
 
         if (olb!=null && o!=olb)   // oops, we got a duplicate identityHashCode for the same class!
         {   // make it into an identifier (unique) string
-            //rgf20220720 synchronized (lockRajRegistry)  // shelter increasing and use of spilloverCounter
+            synchronized (lockRajRegistry) // restored: ConcurrentHashMap makes single calls atomic, not get-then-put or refCount changes  // shelter increasing and use of spilloverCounter
             {
                 beanName=beanName+"_spilloverCounter_"+Integer.toHexString(++spilloverCounter);
             }

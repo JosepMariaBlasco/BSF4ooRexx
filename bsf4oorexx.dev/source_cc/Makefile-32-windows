@@ -121,12 +121,16 @@ WARNINGFLAGS = /W3       /D_CRT_SECURE_NO_DEPRECATE /D_CRT_NONSTDC_NO_DEPRECATE
 
 !IF DEFINED(RELEASE)
 # Set the compile and link flags for a release build
-OOREXX_CFLAGS = /nologo /EHsc /O2 /Gr /Gs /FAcs /MT $(WARNINGFLAGS) -DWINDOWS -DBSF4REXX_32_BIT /c
+# 2026-12-30, rgf: "/Gd" instead of "/Gr": "/Gr" exports "@RexxGetPackage@0", ooRexx looks for "RexxGetPackage" and
+#                  could not load the 32-bit library (error 98.903), only Java could
+OOREXX_CFLAGS = /nologo /EHsc /O2 /Gd /Gs /FAcs /MT $(WARNINGFLAGS) -DWINDOWS -DBSF4REXX_32_BIT /c
 EXE_LFLAGS = /nologo /SUBSYSTEM:Console $(REXX_LIBS) user32.lib comdlg32.lib gdi32.lib kernel32.lib
 DLL_LFLAGS = /nologo /SUBSYSTEM:Windows $(REXX_LIBS) $(DEF_FILE) /DLL
 !ELSE # release not defined
 # Set the compile and link flags for a debug build
-OOREXX_CFLAGS =  /nologo /EHsc /Zi /Od /Gr /MTd $(WARNINGFLAGS) -DWINDOWS -DBSF4REXX_32_BIT -DBSF4REXX_DEBUG_VERSION /c
+# 2026-12-30, rgf: "/Gd" instead of "/Gr": "/Gr" exports "@RexxGetPackage@0", ooRexx looks for "RexxGetPackage" and
+#                  could not load the 32-bit library (error 98.903), only Java could
+OOREXX_CFLAGS =  /nologo /EHsc /Zi /Od /Gd /MTd $(WARNINGFLAGS) -DWINDOWS -DBSF4REXX_32_BIT -DBSF4REXX_DEBUG_VERSION /c
 EXE_LFLAGS = /nologo /DEBUG -debugtype:cv /SUBSYSTEM:Console $(REXX_LIBS) user32.lib comdlg32.lib gdi32.lib kernel32.lib
 DLL_LFLAGS = /nologo /DEBUG -debugtype:cv /SUBSYSTEM:Windows $(REXX_LIBS) $(DEF_FILE) /DLL
 !ENDIF

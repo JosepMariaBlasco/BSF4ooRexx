@@ -9,15 +9,17 @@
                - legal: the notcies and license files
                - samples: all samples, i.e. "bsf4oorexx/information"
    Usage:   createPortableB4R op_sys bitness [machine]
-            ... op_sys L(inux), M(ac) or D(arwin), W(indows)
+            ... op_sys L(inux), M(ac) or D(arwin), W(indows), F(reeBSD), N(etBSD), O(penBSD), S(olaris, OpenIndiana)
             ... bitness: 32 or 64
-            ... machine: optional, x (default: Intel), amd (Intel) arm, s390x
+            ... machine: optional, x (default: Intel), amd (Intel) arm, s390x, ppc64le, riscv64, loongarch64, mips64el
    Date:    2022-02-07
    Needs:   unzipped bsf4oorexx-zip-archive, i.e. "bsf4oorexx" directory as source
    Hints:   creates temporary directory "_portable_", takes BSF4ooRexx version from
             bsf4oorexx/BSF.CLS (needle: .bsf4rexx~version="641.20220131" -- set version (date distribution got created)),
             ignores directories 'clr', 'Templates', 'utilities', 'install' for portable version
-   Changes: 2022-08-30, rgf, changed "BSF4ooRexx" to "BSF4ooRexx850"
+   Changes: 2026-12-30, rgf, added Windows on ARM64, the processors ppc64le, riscv64, loongarch64, mips64el and
+                        the operating systems FreeBSD, NetBSD, OpenBSD, Solaris/OpenIndiana
+            2022-08-30, rgf, changed "BSF4ooRexx" to "BSF4ooRexx850"
    license:
     ------------------------ Apache Version 2.0 license -------------------------
        Copyright (C) 2022 Rony G. Flatscher
@@ -51,9 +53,9 @@ if op_sys="" then op_sys=s    -- default to current operating system
 
 if s<>"W" then call set_unix_attributes   -- on Unix make sure unzipped archive files get appropriate bits set
 
-if pos(op_sys,"LMDW")=0 then
+if pos(op_sys,"LMDWFNOS")=0 then
 do
-   say "arg1 'op_sys' must be one of 'L'(inux), 'M'(acOS)/'D'(arwin) or 'W'(indows), found:" pp(op_sys)
+   say "arg1 'op_sys' must be one of 'L'(inux), 'M'(acOS)/'D'(arwin), 'W'(indows), 'F'(reeBSD), 'N'(etBSD), 'O'(penBSD) or 'S'(olaris), found:" pp(op_sys)
    exit -1
 end
 if op_sys='M' then op_sys='D' -- standardize on 'D'arwin
@@ -70,9 +72,9 @@ if machine="" then
 do
     if op_sys<>'D' then machine='x' -- default to Intel, on Apple use universal
 end
-else if wordpos(machine, "x amd arm s390x")=0 then
+else if wordpos(machine, "x amd arm s390x ppc64le riscv64 loongarch64 mips64el")=0 then
 do
-   say "arg3 'machine' is optional, must be one of 'x', 'amd', 'arm' or 's390x', found:" pp(machine)
+   say "arg3 'machine' is optional, must be one of 'x', 'amd', 'arm', 's390x', 'ppc64le', 'riscv64', 'loongarch64' or 'mips64el', found:" pp(machine)
    exit -3
 end
 
@@ -84,6 +86,11 @@ select case op_sys   -- operating system this script executes
                do
                   srcLibName=tgtLibName"-32-x86"
                   tgtOpsysName="Windows-x86"
+               end
+               else if machine="arm" then
+               do
+                  srcLibName=tgtLibName"-64-arm64"
+                  tgtOpsysName="Windows-arm64"
                end
                else
                do
@@ -136,16 +143,23 @@ select case op_sys   -- operating system this script executes
                         tgtOpsysName="Linux-arm64"
                      end
 
-                 when 's390x' then
+                 when 's390x', 'ppc64le', 'riscv64', 'loongarch64', 'mips64el' then
                      do
                         srcLibName=tgtLibName"-64-"machine
-                        tgtOpsysName="Linux-s390x"
+                        tgtOpsysName="Linux-"machine
                      end
 
                  otherwise
                      srcLibName=tgtLibName"-64-amd64"
                      tgtOpsysName="Linux-amd64"
               end
+       end
+
+       if op_sys<>"L" then     -- 2026-12-30: another Unix, the name of its library ends with the system
+       do
+          name=word("FreeBSD NetBSD OpenBSD SunOS", pos(op_sys, "FNOS"))
+          srcLibName=srcLibName"-"name~lower
+          tgtOpsysName=name || tgtOpsysName~substr(6)
        end
    end
 end

@@ -36,6 +36,22 @@ remarks:
 
 inline jint impl_jniRexxHaltInterpreterInstance (JNIEnv *env, jobject jobj, jstring j_rii_ID)
 
+    2026-12-30, rgf: - crash fixed, if Java cannot supply a string anymore, e.g. because of a
+                       StackOverflowError (endless recursion between ooRexx and Java) or an
+                       OutOfMemoryError: RexxAndJava.registerBean4JNI() or Throwable.toString()
+                       return NULL then, but the JVM crashes in GetStringUTFChars(NULL): new
+                       routines RgfGetStringUTFChars() and RgfReleaseStringUTFChars() used
+                       everywhere instead; JNU_GetStringNativeChars() and
+                       JNU_GetStringNativeCharsReturningRexxStringObject() return an empty
+                       string in such a case; the string of a second Throwable got fetched
+                       with the method ID of the first one (found with Claude)
+                     - the same, if ooRexx cannot supply a string anymore: ObjectToString() and
+                       SendMessage() run Rexx code and return NULLOBJECT, if a condition gets raised
+                       there (e.g. error 11.1, control stack full); new routine RgfCString() used
+                       instead; BSF() returns immediately, if the arguments cause a condition
+                     - BsfLoadJava(): error message shows the directory that really gets searched
+                     - BSF_VERSION: updated to the date of the last change
+
     2026-12-17, rgf: - resolveCLASSPATH(): crash ("free(): invalid next size") if the resolved
                        CLASSPATH is longer than 8192 characters (e.g. the Weka package
                        wekaDeeplearning4j has 177 jars), now the buffer grows as needed; a
@@ -1127,6 +1143,39 @@ RexxObjectPtr JNU_GetStringNativeCharsReturningRexxStringObject(JNIEnv *env, jst
     // only for debugging:
 void JAVA_TO_STRING (JNIEnv *env, jobject jo, char * buffer, int bufSize);
 
+    // 2026-12-30, rgf: if a call of a Java method fails, then its result is NULL, e.g. no stack left (StackOverflowError) or
+    // no memory left (OutOfMemoryError); GetStringUTFChars(NULL) crashes the JVM, hence return an explanation instead
+static const char RGF_NO_JAVA_STRING[] = "(no string available: Java returned null)";
+
+inline const char * RgfGetStringUTFChars (JNIEnv *env, jstring jstr)
+{
+    const char *str = (jstr==NULL ? NULL : env->GetStringUTFChars(jstr, NULL));
+    if (str==NULL)
+    {
+        env->ExceptionClear();      // GetStringUTFChars() may have thrown an OutOfMemoryError
+        return RGF_NO_JAVA_STRING;
+    }
+    return str;
+}
+
+    // 2026-12-30, rgf: ObjectToString() and SendMessage() run Rexx code: if a condition gets raised there (e.g. error 11.1, control
+    // stack full, because of an endless recursion), then NULLOBJECT gets returned and using it crashes, hence return an empty
+    // string instead; the condition remains pending and gets raised, when returning to ooRexx
+inline CSTRING RgfCString (RexxThreadContext *rtc, RexxObjectPtr obj)
+{
+    RexxStringObject rso = (obj==NULLOBJECT ? NULLOBJECT : rtc->ObjectToString(obj));
+    return (rso==NULLOBJECT ? "" : rtc->CString(rso));
+}
+
+    // counterpart to RgfGetStringUTFChars()
+inline void RgfReleaseStringUTFChars (JNIEnv *env, jstring jstr, const char *str)
+{
+    if (str!=RGF_NO_JAVA_STRING)
+    {
+        env->ReleaseStringUTFChars(jstr, str);
+    }
+}
+
 char * RgfCreateRexxlikeErrorInfo (RexxThreadContext *rtc, RexxDirectoryObject condObj, CSTRING header);
 
     // BsfCreateRexxProxy() can have as its first argument a string, method, routine or array object representing the
@@ -1148,21 +1197,21 @@ thread_id_t  RgfGetTID();
 
 #if defined (BSF4REXX_32_BIT)
     #if defined (BSF4REXX_DEBUG_VERSION)
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx_DEBUG 32-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx_DEBUG 32-bit"  // version: "MajorNumber"."YYYYMMDD"
     #else
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx 32-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx 32-bit"  // version: "MajorNumber"."YYYYMMDD"
     #endif
 #elif defined (BSF4REXX_64_BIT)
     #if defined (BSF4REXX_DEBUG_VERSION)
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx_DEBUG 64-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx_DEBUG 64-bit"  // version: "MajorNumber"."YYYYMMDD"
     #else
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx 64-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx 64-bit"  // version: "MajorNumber"."YYYYMMDD"
     #endif
 #else
     #if defined (BSF4REXX_DEBUG_VERSION)
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx_DEBUG n/a-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx_DEBUG n/a-bit"  // version: "MajorNumber"."YYYYMMDD"
     #else
-        #define BSF_VERSION     "850.20240510 org/rexxla/bsf/engines/rexx n/a-bit"  // version: "MajorNumber"."YYYYMMDD"
+        #define BSF_VERSION     "850.20261230 org/rexxla/bsf/engines/rexx n/a-bit"  // version: "MajorNumber"."YYYYMMDD"
     #endif
 #endif
 
@@ -1929,6 +1978,10 @@ inline CSTRING RgfAddProxyObject(RexxThreadContext *rtc, RexxObjectPtr robj, Rex
 #endif
 
     RexxStringObject obj_id=(RexxStringObject) rtc->SendMessage0(robj, "IDENTITYHASH");   // get HashIdentity value
+    if (obj_id==NULLOBJECT)     // 2026-12-30, rgf: a Rexx condition got raised
+    {
+        return "";
+    }
 
     RgfAcquireLock2(REGISTRY_lock);      // make sure, no one else can interfere
     if (rtc->SendMessage1(OREXX_REGISTRY, "HASENTRY", obj_id)==rtc->False())    // not yet in registry
@@ -1959,8 +2012,11 @@ inline CSTRING RgfAddProxyObject(RexxThreadContext *rtc, RexxObjectPtr robj, Rex
     {
         int32_t refs=0;
         RexxObjectPtr rop=rtc->SendMessage1(OREXX_REGISTRY_REFCOUNTER, "AT", obj_id);
-        logical_t flag=rtc->ObjectToInt32(rop, &refs);
-        rtc->ReleaseLocalReference(rop);
+        if (rop!=NULLOBJECT)    // 2026-12-30, rgf: NULLOBJECT, if a Rexx condition got raised
+        {
+            rtc->ObjectToInt32(rop, &refs);
+            rtc->ReleaseLocalReference(rop);
+        }
         // logical_t flag=rtc->ObjectToInt32(rtc->SendMessage1(OREXX_REGISTRY_REFCOUNTER, "AT", obj_id), &refs);
 
         refs++;     // increase ref-counter by one
@@ -2109,7 +2165,12 @@ inline int32_t RgfRemoveProxyObject2(RexxThreadContext *rtc, RexxStringObject ob
 #endif
 
         RexxObjectPtr rop=rtc->SendMessage1(OREXX_REGISTRY_REFCOUNTER, "AT", obj_id);
-        logical_t flag=rtc->ObjectToInt32(rop, &refs);
+        if (rop==NULLOBJECT)    // 2026-12-30, rgf: a Rexx condition got raised, keep the object registered
+        {
+            RgfReleaseLock2(REGISTRY_lock);
+            return 1;
+        }
+        rtc->ObjectToInt32(rop, &refs);
         rtc->ReleaseLocalReference(rop);
         // logical_t flag=rtc->ObjectToInt32(rtc->SendMessage1(OREXX_REGISTRY_REFCOUNTER, "AT", obj_id), &refs);
 
@@ -2233,7 +2294,7 @@ inline RexxObjectPtr RgfGetProxyObject(RexxThreadContext *rtc, RexxStringObject 
 
     if (obj==NULL) {                    // no entry as nothing returned !
 fprintf(stderr, "*** UNEXPECTED! UNEXPECTED! UNEXPECTED! RgfGetProxyObject(...), proxy object with obj_id=[%s] NOT FOUND !!!\n",
-                rtc->CString(rtc->SendMessage0(obj_id        , "STRING")) );
+                RgfCString(rtc, obj_id) );
 fflush(stderr);
 
 // TODO: rgf, 2015-08-06: shall we create an exception/condition in this case?
@@ -3022,7 +3083,7 @@ inline jobject RgfProcessReturnValue4Java(JNIEnv *env, jobject rajo,
 
 #endif
 
-        jstring jbeanName=env->NewStringUTF(rtc->CString((RexxStringObject) rtc->SendMessage0(robj, "OBJECTNAME")));
+        jstring jbeanName=env->NewStringUTF(RgfCString(rtc, rtc->SendMessage0(robj, "OBJECTNAME")));
         jobject   jobj=env->CallObjectMethod(rajo,
                                              defaultJVM->mid_RexxAndJava_convFromRexx,
                                              jbeanName);  // invoke toString()
@@ -3203,9 +3264,9 @@ inline RexxObjectPtr RgfJavaObject2RexxObject (JNIEnv *env, jobject rajo,     //
 
 
             // get char* beanName, do a bsf.wrap() if available; return that result
-        CSTRING c_beanName    = env->GetStringUTFChars(j_beanName, JNI_FALSE);
+        CSTRING c_beanName    = RgfGetStringUTFChars(env, j_beanName);
         res=       rtc->String(c_beanName);    // create Rexx string
-        env->ReleaseStringUTFChars(j_beanName, c_beanName);      // release
+        RgfReleaseStringUTFChars(env, j_beanName, c_beanName);      // release
         env->DeleteLocalRef(j_beanName);
     }
 
@@ -3510,9 +3571,9 @@ if (rtc->CheckCondition())
                 }
 
                     // get char* beanName, do a bsf.wrap() if available; return that result
-                CSTRING c_beanName    = env->GetStringUTFChars(j_beanName, JNI_FALSE);
+                CSTRING c_beanName    = RgfGetStringUTFChars(env, j_beanName);
                 robj=       rtc->String(c_beanName);    // create Rexx string
-                env->ReleaseStringUTFChars(j_beanName, c_beanName);      // release
+                RgfReleaseStringUTFChars(env, j_beanName, c_beanName);      // release
                 env->DeleteLocalRef(j_beanName);
             }
 
@@ -3586,7 +3647,7 @@ inline RexxStringObject RgfGetJavaThrowableAsString (JNIEnv *env, RexxThreadCont
      jclass joc=env->GetObjectClass(jo);    // get Throwable's class object
      // get method ID
      jmethodID jmidName=env->GetMethodID(joc, "toString", "()Ljava/lang/String;");
-     jobject   jobj=env->CallObjectMethod(jo, jmidName, NULL);  // invoke toString()
+     jobject   jobj=(jmidName==NULL ? NULL : env->CallObjectMethod(jo, jmidName));  // invoke toString()
 
      if ( env->ExceptionCheck() )    // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
      {
@@ -3595,9 +3656,9 @@ inline RexxStringObject RgfGetJavaThrowableAsString (JNIEnv *env, RexxThreadCont
      }
 
         // get Java string
-     CSTRING aha=env->GetStringUTFChars( (jstring) jobj, JNI_FALSE);
+     CSTRING aha=RgfGetStringUTFChars(env, (jstring) jobj);
      RexxStringObject rso=rtc->String(aha);     // create RexxStringObject
-     env->ReleaseStringUTFChars( (jstring) jobj, aha);
+     RgfReleaseStringUTFChars(env, (jstring) jobj, aha);
 
      env->DeleteLocalRef(jo);
      env->DeleteLocalRef(joc);
@@ -3623,12 +3684,13 @@ inline char * RgfCreateRexxlikeErrorInfo (RexxThreadContext *rtc, RexxDirectoryO
         // format message according to exception type
     if (rtc->SendMessage1(cond.conditionName, "EQUALS", rtc->String("SYNTAX"))==rtc->True()) // SYNTAX condition ?
     {
-        RexxObjectPtr tbRop=rtc->SendMessage0(rtc->DirectoryAt(condObj, "TRACEBACK"), "FIRSTITEM"); // first traceback line=error line
+        RexxObjectPtr tb   =rtc->DirectoryAt(condObj, "TRACEBACK");
+        RexxObjectPtr tbRop=((tb==NULLOBJECT || tb==rtc->Nil()) ? NULLOBJECT : rtc->SendMessage0(tb, "FIRSTITEM")); // first traceback line=error line
         CSTRING line1="Rexx traceback line not available from the Rexx condition object (Rexx condition may have been caused by a call or message from Java to Rexx)";
 
-        if (tbRop!=rtc->Nil())     // a traceback entry available
+        if (tbRop!=NULLOBJECT && tbRop!=rtc->Nil())     // a traceback entry available
         {
-            line1=rtc->CString(tbRop) ; // first traceback line=error line
+            line1=RgfCString(rtc, tbRop) ; // first traceback line=error line
         }
 
         char *line2=new char[2048];
@@ -3926,7 +3988,7 @@ inline void JAVA_TO_STRING (JNIEnv *env, jobject jo, char * buffer, int bufSize)
 {
     jclass         joc=env->GetObjectClass(jo);
     jmethodID jmidName=env->GetMethodID(joc, "toString", "()Ljava/lang/String;");
-    jobject       jobj=env->CallObjectMethod(jo, jmidName, NULL);
+    jobject       jobj=(jmidName==NULL ? NULL : env->CallObjectMethod(jo, jmidName));
 
     if ( env->ExceptionCheck() )    // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
     {
@@ -3940,9 +4002,9 @@ inline void JAVA_TO_STRING (JNIEnv *env, jobject jo, char * buffer, int bufSize)
         return;
     }
 
-    CSTRING tmpStr=env->GetStringUTFChars( (jstring) jobj, JNI_FALSE);
+    CSTRING tmpStr=RgfGetStringUTFChars(env, (jstring) jobj);
     snprintf(buffer, bufSize, "%s", tmpStr);    // 2009-10-02, rgf
-    env->ReleaseStringUTFChars( (jstring) jobj, tmpStr);
+    RgfReleaseStringUTFChars(env, (jstring) jobj, tmpStr);
 
     env->DeleteLocalRef(joc);
     env->DeleteLocalRef(jobj);
@@ -4042,6 +4104,11 @@ void JNU_ThrowByName(JNIEnv *env, CSTRING clzName, CSTRING msg)
 // resulting native chars buffer must be explicitly freed!
 char *JNU_GetStringNativeChars(JNIEnv *env, jstring jstr)  // JNIEnv *env, jstring jstr)
 {
+    if (jstr==NULL)                         // 2026-12-30, rgf: a Java call failed
+    {
+        return (char *) calloc(1, 1);       // return an empty string
+    }
+
     char *result = 0;
     jbyteArray jba = (jbyteArray) env->CallObjectMethod(jstr, defaultJVM->mid_String_getBytes);
 
@@ -4063,6 +4130,7 @@ char *JNU_GetStringNativeChars(JNIEnv *env, jstring jstr)  // JNIEnv *env, jstri
         fprintf(stderr, "BSF4ooRexx850: JNU_GetStringNativeChars(): Exception active, panic, please report!\n"); fflush(stderr);
         env->ExceptionDescribe();
         env->ExceptionClear();      // ignore (very unlikely) exception
+        result   = (char *) calloc(1, 1);   // 2026-12-30, rgf: return an empty string
     }
 
     env->DeleteLocalRef(jba);
@@ -4108,6 +4176,11 @@ RexxObjectPtr JNU_GetStringNativeCharsReturningRexxStringObject(JNIEnv *env, jst
     char *result = 0;
     RexxObjectPtr rop=NULL;
 
+    if (jstr==NULL)                         // 2026-12-30, rgf: a Java call failed
+    {
+        return context->NullString();       // return an empty string
+    }
+
     jbyteArray jba = (jbyteArray) env->CallObjectMethod(jstr, defaultJVM->mid_String_getBytes);
 
     if ( env->ExceptionCheck()==JNI_FALSE )    // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
@@ -4132,6 +4205,7 @@ RexxObjectPtr JNU_GetStringNativeCharsReturningRexxStringObject(JNIEnv *env, jst
         fprintf(stderr, "BSF4ooRexx850: JNU_GetStringNativeCharsReturningRexxString(): Exception active, panic, please report!\n"); fflush(stderr);
         env->ExceptionDescribe();
         env->ExceptionClear();      // ignore exception (unlikely anyway)
+        rop=context->NullString();  // 2026-12-30, rgf: return an empty string
     }
 
     env->DeleteLocalRef(jba);
@@ -4147,8 +4221,8 @@ jstring JNU_CreateJavaString(JNIEnv *env, RexxThreadContext *context, RexxString
 {
         // create Java byte array from Rexx string: RexxString -> [B
         // this allows Rexx strings having embedded NUL chars to be fully converted to Java
-    size_t  len=context->StringLength(rso); // get length
-    CSTRING buf=context->CString(rso);
+    size_t  len=(rso==NULLOBJECT ? 0 : context->StringLength(rso)); // get length; 2026-12-30: NULLOBJECT, if a Rexx condition got raised
+    CSTRING buf=(rso==NULLOBJECT ? "" : context->CString(rso));
 
     if (len>0)
     {
@@ -4315,7 +4389,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
     jclass joc=param->env->GetObjectClass(jo);  // get Throwable's class object
 
     jmethodID jmidName=param->env->GetMethodID(joc, "toString", "()Ljava/lang/String;");    // get method ID
-    jobject   jobj    =param->env->CallObjectMethod(jo, jmidName, NULL);    // invoke toString()
+    jobject   jobj    =(jmidName==NULL ? NULL : param->env->CallObjectMethod(jo, jmidName));    // invoke toString()
 
     if ( param->env->ExceptionCheck() )     // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
     {
@@ -4330,9 +4404,9 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
 
         // now try to fetch infos on the second Throwable
         char *error_line2=new char[1024];
-        jclass joc2=param->env->GetObjectClass(jo);     // get Throwable's class object
+        jclass joc2=param->env->GetObjectClass(jo2);    // get second Throwable's class object
         jmethodID jmidName2=param->env->GetMethodID(joc2, "toString", "()Ljava/lang/String;");  // get method ID
-        jobject   jobj2    =param->env->CallObjectMethod(jo2, jmidName, NULL);  // invoke toString()
+        jobject   jobj2    =(jmidName2==NULL ? NULL : param->env->CallObjectMethod(jo2, jmidName2));  // invoke toString()
 
         if ( param->env->ExceptionCheck() ) // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
         {
@@ -4345,10 +4419,10 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
         }
         else    // get the Throwable's error message
         {
-            CSTRING aha=param->env->GetStringUTFChars( (jstring) jobj2, JNI_FALSE);
+            CSTRING aha=RgfGetStringUTFChars(param->env, (jstring) jobj2);
             snprintf( error_line2, 1024,
                                   "<While trying to get the String value of the original Throwable this new exception (Throwable) got raised by Java: [%.896s] :( >", aha);
-            param->env->ReleaseStringUTFChars( (jstring) jobj2, aha);
+            RgfReleaseStringUTFChars(param->env, (jstring) jobj2, aha);
         }
 
         char *error_info=new char[2560];
@@ -4361,9 +4435,9 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
     }
     else   // copy Java string to RexxString
     {
-        CSTRING aha=param->env->GetStringUTFChars( (jstring) jobj, JNI_FALSE);
+        CSTRING aha=RgfGetStringUTFChars(param->env, (jstring) jobj);
         rso=rtc->String(aha);     // create RexxStringObject
-        param->env->ReleaseStringUTFChars( (jstring) jobj, aha);
+        RgfReleaseStringUTFChars(param->env, (jstring) jobj, aha);
     }
 
        // ---> create full error message for Rexx
@@ -4398,9 +4472,9 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
     }
 
     // get char* beanName, do a bsf.wrap() if available; return that result
-    CSTRING          c_beanName = param->env->GetStringUTFChars(j_beanName, JNI_FALSE);
+    CSTRING          c_beanName = RgfGetStringUTFChars(param->env, j_beanName);
     RexxStringObject r_beanName = rtc->String(c_beanName);    // create Rexx string
-    param->env->ReleaseStringUTFChars(j_beanName, c_beanName);      // release
+    RgfReleaseStringUTFChars(param->env, j_beanName, c_beanName);      // release
 
     RexxObjectPtr bsfClz=rtc->FindClass("BSF"); // get .BSF, if available
     RexxObjectPtr rJavaThrowable=NULL;
@@ -4408,7 +4482,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable (
     {
         rJavaThrowable=rtc->SendMessage1(bsfClz, "BSF.WRAP", r_beanName);  // run bsf.wrap(), may return a BSF_REFERENCE object
     }
-    else    // cast RexxString to RexxObject
+    if (rJavaThrowable==NULLOBJECT)     // no .BSF or bsf.wrap() caused a Rexx condition: cast RexxString to RexxObject
     {
         rJavaThrowable=(RexxObjectPtr) r_beanName;
     }
@@ -4495,7 +4569,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
     jclass joc=param->env->GetObjectClass(jo);  // get Throwable's class object
 
     jmethodID jmidName=param->env->GetMethodID(joc, "toString", "()Ljava/lang/String;");    // get method ID
-    jobject   jobj    =param->env->CallObjectMethod(jo, jmidName, NULL);    // invoke toString()
+    jobject   jobj    =(jmidName==NULL ? NULL : param->env->CallObjectMethod(jo, jmidName));    // invoke toString()
 
     if ( param->env->ExceptionCheck() )     // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
     {
@@ -4510,9 +4584,9 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
 
         // now try to fetch infos on the second Throwable
         char *error_line2=new char[1024];
-        jclass joc2=param->env->GetObjectClass(jo);     // get Throwable's class object
+        jclass joc2=param->env->GetObjectClass(jo2);    // get second Throwable's class object
         jmethodID jmidName2=param->env->GetMethodID(joc2, "toString", "()Ljava/lang/String;");  // get method ID
-        jobject   jobj2    =param->env->CallObjectMethod(jo2, jmidName, NULL);  // invoke toString()
+        jobject   jobj2    =(jmidName2==NULL ? NULL : param->env->CallObjectMethod(jo2, jmidName2));  // invoke toString()
 
         if ( param->env->ExceptionCheck() ) // lighter (jboolean: JNI_TRUE, if pending exception), does not create exception object
         {
@@ -4525,10 +4599,10 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
         }
         else    // get the Throwable's error message
         {
-            CSTRING aha=param->env->GetStringUTFChars( (jstring) jobj2, JNI_FALSE);
+            CSTRING aha=RgfGetStringUTFChars(param->env, (jstring) jobj2);
             snprintf( error_line2, 1024,
                                   "<While trying to get the String value of the original Throwable this new exception (Throwable) got raised by Java: [%.896s] :( >", aha);
-            param->env->ReleaseStringUTFChars( (jstring) jobj2, aha);
+            RgfReleaseStringUTFChars(param->env, (jstring) jobj2, aha);
         }
 
         char *error_info=new char[2560];
@@ -4548,7 +4622,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
     }
     else   // copy Java string to RexxString
     {
-        CSTRING aha=param->env->GetStringUTFChars( (jstring) jobj, JNI_FALSE);
+        CSTRING aha=RgfGetStringUTFChars(param->env, (jstring) jobj);
         if (rcc!=NULL)
         {
             rso=rcc->String(aha);     // create RexxStringObject
@@ -4557,18 +4631,18 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
         {
             rso=rec->String(aha);     // create RexxStringObject
         }
-        param->env->ReleaseStringUTFChars( (jstring) jobj, aha);
+        RgfReleaseStringUTFChars(param->env, (jstring) jobj, aha);
     }
 
        // ---> create full error message for Rexx
     size_t sz=0;
     if (rcc!=NULL)
     {
-        rcc->StringLength(rso);   // get needed string length
+        sz=rcc->StringLength(rso);   // get needed string length
     }
     else
     {
-        rec->StringLength(rso);   // get needed string length
+        sz=rec->StringLength(rso);   // get needed string length
     }
 
     char * tmp=(char *) malloc(sz+256);
@@ -4610,7 +4684,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
 
 
     // get char* beanName, do a bsf.wrap() if available; return that result
-    CSTRING          c_beanName = param->env->GetStringUTFChars(j_beanName, JNI_FALSE);
+    CSTRING          c_beanName = RgfGetStringUTFChars(param->env, j_beanName);
 
     RexxStringObject r_beanName = NULLOBJECT;
     if (rcc!=NULL)
@@ -4622,7 +4696,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
         r_beanName = rec->String(c_beanName);    // create Rexx string
     }
 
-    param->env->ReleaseStringUTFChars(j_beanName, c_beanName);      // release
+    RgfReleaseStringUTFChars(param->env, j_beanName, c_beanName);      // release
 
     RexxObjectPtr bsfClz=NULLOBJECT;
     if (rcc!=NULL)
@@ -4646,7 +4720,7 @@ inline RexxStringObject RgfCreateRexxSyntaxConditionWithJavaThrowable_temp_debug
             rJavaThrowable=rec->SendMessage1(bsfClz, "BSF.WRAP", r_beanName);  // run bsf.wrap(), may return a BSF_REFERENCE object
         }
     }
-    else    // cast RexxString to RexxObject
+    if (rJavaThrowable==NULLOBJECT)     // no .BSF or bsf.wrap() caused a Rexx condition: cast RexxString to RexxObject
     {
         rJavaThrowable=(RexxObjectPtr) r_beanName;
     }
@@ -4767,7 +4841,7 @@ inline jobject RgfRexxObject2JavaObject(
 #endif
                 // lookup the Java object from the BSF registry and return that Java object, i.e.
                 // get bean from the Java side --------------------------------------------------
-                jstring jstr=param->env->NewStringUTF(context->CString(context->ObjectToString(tmpObj)));
+                jstring jstr=param->env->NewStringUTF(RgfCString(context, tmpObj));
                 jresult=param->env->CallObjectMethod(param->rajo,
                                        defaultJVM->mid_RexxAndJava_lookupBean4JNI,
                                        jstr);
@@ -5739,9 +5813,9 @@ RexxRoutine1(CSTRING, BsfLoadJava, ARGLIST, argArray)    // 20090505, ---rgf, on
 #if defined ( WINDOWS )
        snprintf( msg, 1024, "%.16s/routine/BsfLoadJava(), error 2.992: Java dynamic link/shared library \"jvm.dll\" not found", DLLNAME);
 #elif defined ( __APPLE__)
-       snprintf( msg, 1024, "%.16s/routine/BsfLoadJava(), error 2.992: Java dynamic link/shared library \"/opt/BSF4ooRexx/libjvm.dylib\" not found (also looking for \"libjvm.dylib\" without success)", DLLNAME);
+       snprintf( msg, 1024, "%.16s/routine/BsfLoadJava(), error 2.992: Java dynamic link/shared library \"/opt/BSF4ooRexx850/libjvm.dylib\" not found (also looking for \"libjvm.dylib\" without success)", DLLNAME);
 #else
-       snprintf( msg, 1024, "%.16s/routine/BsfLoadJava(), error 2.992: Java dynamic link/shared library \"/opt/BSF4ooRexx/libjvm.so\" not found (also looking for \"libjvm.so\" without success)", DLLNAME);
+       snprintf( msg, 1024, "%.16s/routine/BsfLoadJava(), error 2.992: Java dynamic link/shared library \"/opt/BSF4ooRexx850/libjvm.so\" not found (also looking for \"libjvm.so\" without success)", DLLNAME);
 #endif
 
        context->RaiseException1(Rexx_Error_Incorrect_call_user_defined, context->String(msg));
@@ -5808,7 +5882,7 @@ RexxRoutine1(CSTRING, BsfLoadJava, ARGLIST, argArray)    // 20090505, ---rgf, on
         }
         // get String value
         RexxStringObject tmpStrObject=context->ObjectToString(tmpObj);
-        if (context->StringLength(tmpStrObject)==0)    // empty string, ignore
+        if (tmpStrObject==NULLOBJECT || context->StringLength(tmpStrObject)==0)    // no string (Rexx condition) or empty string, ignore
         {
             continue;
         }
@@ -6748,7 +6822,7 @@ RexxRoutine1(RexxObjectPtr, BsfCreateRexxProxy, ARGLIST, argArray)    // 2009050
                     // get the ooRexx String class object
                 if (context->IsOfType(tmpObj, "STRING"))      // is the object an instance of .String ?
                 {
-                    char *tmpStrObject=(char *) context->CString(context->ObjectToString(tmpObj));
+                    char *tmpStrObject=(char *) RgfCString(context->threadContext, tmpObj);
                     jstring j_str=param.env->NewStringUTF(tmpStrObject);
                     param.env->SetObjectArrayElement(jarr, (jsize) i, j_str);
                     param.env->DeleteLocalRef(j_str);
@@ -6773,7 +6847,7 @@ RexxRoutine1(RexxObjectPtr, BsfCreateRexxProxy, ARGLIST, argArray)    // 2009050
                         rso=(RexxStringObject) context->ObjectToString(tmpObj);
                     }
                         // set Java array value, turn RexxStringObject to CString
-                    jstring j_str=param.env->NewStringUTF(context->CString(rso));
+                    jstring j_str=param.env->NewStringUTF(RgfCString(context->threadContext, rso));
                     param.env->SetObjectArrayElement(jarr, (jsize) i, j_str);
                     param.env->DeleteLocalRef(j_str);
                 }
@@ -6953,8 +7027,8 @@ RexxRoutine2(RexxObjectPtr, BsfRexxProxy, RexxObjectPtr, proxy, OPTIONAL_CSTRING
         {
             snprintf( msg, 4096, "%.16s/routine/BsfRexxProxy(), error 1: argument 1 must be RexxProxy object, received '%.1536s' of type '%s' '%.2048s'",
                          DLLNAME,
-                         context->ObjectToStringValue(proxy),
-                         context->ObjectToStringValue( context->SendMessage0(proxy, "CLASS") ),
+                         RgfCString(context->threadContext, proxy),
+                         RgfCString(context->threadContext, context->SendMessage0(proxy, "CLASS") ),
                          cond_msg
                          );
         }
@@ -6962,8 +7036,8 @@ RexxRoutine2(RexxObjectPtr, BsfRexxProxy, RexxObjectPtr, proxy, OPTIONAL_CSTRING
         {
             snprintf( msg, 4096, "%.16s/routine/BsfRexxProxy(), error 2: argument 1 does not embed a Rexx object (returns \"NULL\"), supplied RexxProxy object: '%.1536s' of type '%s' ",
                          DLLNAME,
-                         context->ObjectToStringValue(proxy),
-                         context->ObjectToStringValue( context->SendMessage0(proxy, "CLASS") )
+                         RgfCString(context->threadContext, proxy),
+                         RgfCString(context->threadContext, context->SendMessage0(proxy, "CLASS") )
                          );
         }
 
@@ -7045,7 +7119,7 @@ RexxRoutine2(RexxObjectPtr, BsfRawBytes, RexxObjectPtr, data, OPTIONAL_size_t, l
     else if (context->IsOfType(data, "BSF"))// convert from [B -> RexxString ?
     {
         kind=2;             // indicate 'data' is a BSF object
-        objectname=context->CString((RexxStringObject) context->SendMessage0(data, "OBJECTNAME"));
+        objectname=RgfCString(context->threadContext, context->SendMessage0(data, "OBJECTNAME"));
             // a
         if (! (objectname[0]=='[' && objectname[1]=='B' && objectname[2]=='@') )
         {
@@ -7062,7 +7136,7 @@ RexxRoutine2(RexxObjectPtr, BsfRawBytes, RexxObjectPtr, data, OPTIONAL_size_t, l
         char *msg=new char[1024];
         snprintf( msg, 1024, "%.16s/routine/BsfRawBytes(), error 1: argument neither a .String nor a .BSF object (representing a single dimensioned primitive byte array). Received argument=[%.512s]",
                              DLLNAME,
-                             context->CString(context->ObjectToString(data))
+                             RgfCString(context->threadContext, data)
                              );
         context->RaiseException1(Rexx_Error_Incorrect_call_user_defined, context->String(msg));
         delete[] msg;
@@ -7101,6 +7175,10 @@ RexxRoutine2(RexxObjectPtr, BsfRawBytes, RexxObjectPtr, data, OPTIONAL_size_t, l
         // 2010-05-23, rgf: could be that internally it is not (yet) a pure RexxStringObject
         RexxStringObject rso_data= context->IsString(data) ? (RexxStringObject) data
                                                            : context->ObjectToString(data) ;
+        if (rso_data==NULLOBJECT)       // 2026-12-30, rgf: a Rexx condition got raised
+        {
+            rso_data=context->NullString();
+        }
 
         size_t      len=context->StringLength(rso_data); // get length
 
@@ -7152,9 +7230,9 @@ RexxRoutine2(RexxObjectPtr, BsfRawBytes, RexxObjectPtr, data, OPTIONAL_size_t, l
                     }
 /* -- */
                     // get char* beanName, do a bsf.wrap() if available; return that result
-                    CSTRING          c_beanName=param.env->GetStringUTFChars(j_beanName, JNI_FALSE);
+                    CSTRING          c_beanName=RgfGetStringUTFChars(param.env, j_beanName);
                     RexxStringObject r_beanName=context->String(c_beanName);    // create Rexx string
-                    param.env->ReleaseStringUTFChars(j_beanName, c_beanName);         // release
+                    RgfReleaseStringUTFChars(param.env, j_beanName, c_beanName);         // release
                     param.env->DeleteLocalRef(j_beanName);
 
                     RexxObjectPtr bsfClz=context->FindClass("BSF"); // get .BSF, if available
@@ -7439,7 +7517,7 @@ RexxRoutine1(RexxObjectPtr, BSF, ARGLIST, argArray)    // 20090505, ---rgf, only
 #if defined (DEBUG_REXX_PROXY_BSF)
     fprintf(stderr, "-> BSF()d: \targ[%lu] BSF/UNO_PROXY val=[%.256s]\n",(unsigned long) i, context->CString(RgfDebug_GetMaxStringValue(context->threadContext, tmpObj, 90)) ); fflush(stderr);
 #endif
-                        char *tmpStrObject=(char *) context->CString(context->ObjectToString(tmpObj));
+                        char *tmpStrObject=(char *) RgfCString(context->threadContext, tmpObj);
                         jstring jStr=param.env->NewStringUTF(tmpStrObject);
                         param.env->SetObjectArrayElement(jarr, (jsize) i, jStr);
                         param.env->DeleteLocalRef(jStr);
@@ -7511,6 +7589,24 @@ RexxRoutine1(RexxObjectPtr, BSF, ARGLIST, argArray)    // 20090505, ---rgf, only
         fflush(stderr);
     }
 #endif
+
+        if (context->CheckCondition())      // 2026-12-30, rgf: a Rexx condition got raised while processing the arguments
+        {
+            for (size_t z=0; z<nrToRemove; z++) // remove those RexxProxies we registered on this invocation dynamically
+            {
+                jobject jobj=param.env->GetObjectArrayElement(jarrToRemove, (jsize) z);
+                RgfUnregisterBean(param.env, param.rajo, (jstring) jobj);
+                param.env->DeleteLocalRef(jobj);
+            }
+            param.env->DeleteLocalRef(jarr);
+            param.env->DeleteLocalRef(jarrToRemove);
+
+            RgfAcquireLock();
+            environmentDetachFromNew(&param);
+            RgfReleaseLock();
+            delete[] msg;
+            return NULLOBJECT;              // do not invoke Java with wrong arguments, ooRexx raises the condition
+        }
 
         // call Java method and create Rexx return value
         jstring j_returnValue = (jstring) param.env->CallObjectMethod(// obj, globMid, arr);
@@ -7723,7 +7819,7 @@ RexxRoutine2(RexxObjectPtr, BsfJavaException, OPTIONAL_CSTRING, option, OPTIONAL
             // if instance of .BSF or .UNO, use bsf's objectName, else raise an exception
             rso=(RexxStringObject) context->ObjectToString(exceptionInfo);
         }
-        c_beanNameOrMsg=(char *) context->ObjectToStringValue(rso);   // get char* rendering
+        c_beanNameOrMsg=(char *) RgfCString(context->threadContext, rso);   // get char* rendering
     }
     else if (flag==5)           // fatalError, needs second argument
     {
@@ -7735,7 +7831,7 @@ RexxRoutine2(RexxObjectPtr, BsfJavaException, OPTIONAL_CSTRING, option, OPTIONAL
             return NULL;
         }
 
-        c_beanNameOrMsg=(char *) context->ObjectToStringValue(exceptionInfo);   // get char* rendering
+        c_beanNameOrMsg=(char *) RgfCString(context->threadContext, exceptionInfo);   // get char* rendering
     }
 
     // ------------------------------------------------------------------------------------
@@ -7852,9 +7948,9 @@ RexxRoutine2(RexxObjectPtr, BsfJavaException, OPTIONAL_CSTRING, option, OPTIONAL
                                                jo);
 
             // get char* beanName, do a bsf.wrap() if available; return that result
-            CSTRING          c_beanName=param.env->GetStringUTFChars(j_beanName, JNI_FALSE);
+            CSTRING          c_beanName=RgfGetStringUTFChars(param.env, j_beanName);
             RexxStringObject r_beanName=context->String(c_beanName);    // create Rexx string
-            param.env->ReleaseStringUTFChars(j_beanName, c_beanName);         // release
+            RgfReleaseStringUTFChars(param.env, j_beanName, c_beanName);         // release
 
             param.env->DeleteLocalRef(j_beanName);
 
@@ -8054,7 +8150,7 @@ RexxRoutine3( RexxObjectPtr, BsfContextVariables, OPTIONAL_CSTRING, argSwitch, O
         if (rop==NULL)  // variable name not found, create error hinting at VAR()-, VALLUE()-BIFs
         {
             char *msg=new char[1024];
-            snprintf( msg, 1024, "%.16s/routine/BsfContextVariables(), error 6: 'G[et]' usage, variable [%.256s] not defined, use VAR()-BIF (built-in-function) to test existence of variable beforehand", DLLNAME, context->ObjectToStringValue(nameOrDir));
+            snprintf( msg, 1024, "%.16s/routine/BsfContextVariables(), error 6: 'G[et]' usage, variable [%.256s] not defined, use VAR()-BIF (built-in-function) to test existence of variable beforehand", DLLNAME, RgfCString(context->threadContext, nameOrDir));
             context->RaiseException1(Rexx_Error_Incorrect_call_user_defined, context->String(msg));
             delete[] msg;
 #ifdef DEBUG_CONTEXT_VARS
@@ -8100,6 +8196,10 @@ RexxRoutine3( RexxObjectPtr, BsfContextVariables, OPTIONAL_CSTRING, argSwitch, O
 
     // use a supplier to {Set|Drop}ContextVariable(...)
     RexxSupplierObject rxSupplier=(RexxSupplierObject) context->SendMessage0(nameOrDir,"SUPPLIER");
+    if (rxSupplier==NULLOBJECT)     // 2026-12-30, rgf: a Rexx condition got raised
+    {
+        return NULLOBJECT;
+    }
     while (context->SupplierAvailable(rxSupplier))
     {
         if (flag=='S')
@@ -8141,6 +8241,10 @@ RexxRoutine1(size_t, BsfUninit4JavaBean, RexxObjectPtr, bean)
     }
 
     RexxStringObject rso=context->ObjectToString(bean);
+    if (rso==NULLOBJECT)        // 2026-12-30, rgf: a Rexx condition got raised
+    {
+        return refCount;
+    }
 
 // fprintf(stderr, "| rso=[%s] ", context->CString(rso)); fflush(stderr);
 
@@ -8382,7 +8486,7 @@ RexxRoutine3(RexxObjectPtr, BsfCommandHandler, CSTRING, option, OPTIONAL_CSTRING
     {
         CSTRING c_beanName   = NULL;  // the beanName of the exceptionProxy
         RexxStringObject rso = (RexxStringObject) context->SendMessage0(javaHandler, "OBJECTNAME");
-        c_beanName      = context->ObjectToStringValue(rso);
+        c_beanName      = RgfCString(context->threadContext, rso);
 
         // get bean from the Java side ----------------------------------------------------------------
         jstring j_beanName=param.env->NewStringUTF(c_beanName);
@@ -8469,9 +8573,9 @@ RexxRoutine3(RexxObjectPtr, BsfCommandHandler, CSTRING, option, OPTIONAL_CSTRING
             for (jsize i=0; i<size; i++)
             {
                jstring jstr  =(jstring) param.env->GetObjectArrayElement(jarr, i);
-               CSTRING tmpStr=param.env->GetStringUTFChars(jstr, JNI_FALSE);
+               CSTRING tmpStr=RgfGetStringUTFChars(param.env, jstr);
                context->ArrayAppendString(arr, tmpStr, strlen(tmpStr));
-               param.env->ReleaseStringUTFChars( (jstring) jstr, tmpStr);
+               RgfReleaseStringUTFChars(param.env, (jstring) jstr, tmpStr);
             }
             ropResult=arr;
         }
@@ -8685,9 +8789,9 @@ JNIEXPORT jint JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniRexxSetHa
 #endif
 
     unsigned long tid=0L;
-    CSTRING tmpStr = env->GetStringUTFChars(jstrTid, JNI_FALSE);
+    CSTRING tmpStr = RgfGetStringUTFChars(env, jstrTid);
     sscanf(tmpStr, "%lu", &tid);  // get decimal number
-    env->ReleaseStringUTFChars(jstrTid, tmpStr);
+    RgfReleaseStringUTFChars(env, jstrTid, tmpStr);
 
 #if defined (RGF_JNI)
     fprintf(stderr, "*** ..._jniRexxSetHalt() 2, thisTid=[%lu], halted tid=[%lu], about to carry out & return ...\n",
@@ -10391,7 +10495,8 @@ JNIEXPORT jobject JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniRexxSe
 
         slotDir=(RexxDirectoryObject) rtc->SendMessage0(clzSlotArgument, "NEW");    // create "SLOT.ARGUMENT" instance, ooRexx directory object
 
-        if (j_userData_ID!=NULL)    // userData is given, hence create directory containing it (will get supplied as last argument)
+        // 2026-12-30, rgf: slotDir is NULLOBJECT, if a Rexx condition got raised
+        if (slotDir!=NULLOBJECT && j_userData_ID!=NULL)    // userData is given, hence create directory containing it (will get supplied as last argument)
         {
             char *c_userData_ID=(char *) JNU_GetStringNativeChars(env, j_userData_ID);    // convert to native string
             rso=rtc->String(c_userData_ID);
@@ -10400,7 +10505,7 @@ JNIEXPORT jobject JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniRexxSe
             free(c_userData_ID);      // make sure we free the allocated memory
         }
 
-        if (j_methodObjectBean!=NULL)    // userData is given, hence create directory containing it (will get supplied as last argument)
+        if (slotDir!=NULLOBJECT && j_methodObjectBean!=NULL)    // userData is given, hence create directory containing it (will get supplied as last argument)
         {
             char *c_methodObjectBean=(char *) JNU_GetStringNativeChars(env, j_methodObjectBean);    // convert to native string
             RexxObjectPtr ro_methodObject=rtc->String(c_methodObjectBean);  // turn native string into a RexxString
@@ -10413,7 +10518,10 @@ JNIEXPORT jobject JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniRexxSe
                 ro_methodObject=(RexxStringObject) rtc->SendMessage1(clzBSF, "BSF.WRAP", ro_methodObject);
             }
 
-            rtc->DirectoryPut(slotDir, ro_methodObject, "METHODOBJECT");    // save it in callback directory
+            if (ro_methodObject!=NULLOBJECT)
+            {
+                rtc->DirectoryPut(slotDir, ro_methodObject, "METHODOBJECT");    // save it in callback directory
+            }
         }
 
         if (! rtc->CheckCondition())    // so far no problems? then proceed
@@ -10431,7 +10539,10 @@ JNIEXPORT jobject JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniRexxSe
                     ro_javaObject=(RexxStringObject) rtc->SendMessage1(clzBSF, "BSF.WRAP", ro_javaObject);
                 }
 
-                rtc->DirectoryPut(slotDir, ro_javaObject, "JAVAOBJECT");    // save it in callback directory
+                if (ro_javaObject!=NULLOBJECT)
+                {
+                    rtc->DirectoryPut(slotDir, ro_javaObject, "JAVAOBJECT");    // save it in callback directory
+                }
             }
 
             if (j_methodDescription!=NULL)     // 2009-07-10
@@ -11083,10 +11194,10 @@ inline jint impl_jniUnregisterRexxObject (JNIEnv *env, jobject jobj, jstring obj
     else
     {
         // make a copy of the Java string containing the Rexx script to be executed
-        CSTRING       str=env->GetStringUTFChars(obj_ID, JNI_FALSE);
+        CSTRING       str=RgfGetStringUTFChars(env, obj_ID);
         char    *c_obj_ID =(char *) malloc(strlen(str)+1) ; // allocate memory
         strcpy(c_obj_ID, str);                      // copy data from JNI area
-        env->ReleaseStringUTFChars(obj_ID, str);    // release str
+        RgfReleaseStringUTFChars(env, obj_ID, str);    // release str
 
         result=RgfRemoveProxyObject(c_obj_ID);      // not found: -1; else remaining refs: >=0
 
@@ -14361,7 +14472,7 @@ JNIEXPORT jstring JNICALL Java_org_rexxla_bsf_engines_rexx_RexxAndJava_jniExecut
 
                 if (result_obj != NULL)
                 {
-                    jres = env->NewStringUTF( rtc->CString(result_obj) ) ;
+                    jres = env->NewStringUTF( RgfCString(rtc, result_obj) ) ;
 // fprintf(stderr, "BSF4ooRexx.cc: Line # %d %s, \n\tresult to return: [%s]\n", __LINE__, __FUNCTION__, rtc->CString(result_obj) );fflush(stderr);
                 }
             }
