@@ -7,6 +7,10 @@
    Date:    2006-01-07
    Version: 1.50
    Changed:
+            2026-12-29  - Unix: create "/usr/local/bin" and "/usr/local/lib" before linking/copying
+                          into them (a new Mac has no "/usr/local/lib")
+                        - MacOSX: link/copy "libBSF4ooRexx850.dylib" to ooRexx' own lib directory
+                          as well: ooRexx 5.1 and 5.2 do not find it in "/usr/local/lib"
             2026-10-24  - fix quotes in DOS for loop (directory may contain blanks), fixes
                           bug [bugs:#56]
             2025-09-02  - fixed a typo (infoBSF.rex -> infoBSF.rxj)
@@ -996,6 +1000,17 @@ createInstallScript: procedure expose j. cmd. path.
         end
      end
 
+     -- rgf, 2021-08-29: create "/usr/local/bin" and "/usr/local/lib" if they do not exist already, never remove them;
+     -- must come before the first link/copy into them (e.g. a new Mac has no "/usr/local/lib")
+     localDirs=.array~of("/usr/local/bin", "/usr/local/lib")
+     do dir over localDirs
+        call lineout fn, "if ! [ -d" dir "] ; then "
+        call lineout fn, "   " cmd.eEcho qc("creating" dir "...")
+        call lineout fn, "    mkdir -pvm 755" dir
+        call lineout fn, "fi"
+     end
+     call lineout fn, ""
+
      tmpTgt=cmd.eLibDir || "/" || cmd.eDLL
      srcFn = qualify(directory()"/"||cmd.eDLL.sourcePath)   -- get fully qualified path
      if cmd.eUseSymbolicLink?=.true then
@@ -1017,16 +1032,6 @@ createInstallScript: procedure expose j. cmd. path.
      call lineout ui, cmd.eEcho qc(tmpCmd)
      call lineout ui, tmpCmd
      call lineout ui, ""
-
-     -- rgf, 2021-08-29: create "/usr/local/bin" and "/usr/local/lib" if they do not exist already, never remove them
-     localDirs=.array~of("/usr/local/bin", "/usr/local/lib")
-     do dir over localDirs
-        call lineout fn, "if ! [ -d" dir "] ; then "
-        call lineout fn, "   " cmd.eEcho qc("creating" dir "...")
-        call lineout fn, "    mkdir -pvm 755" dir
-        call lineout fn, "fi"
-     end
-     call lineout fn, ""
 
 
      if cmd.eIsMacOSX<>1 then    -- on Linux also copy to lib32 or lib64, if they exist
@@ -1064,6 +1069,33 @@ createInstallScript: procedure expose j. cmd. path.
            else
               call lineout fn, cmd.eChown tmpTgt
            call lineout fn, ""
+        end
+     end
+     else if cmd.eRexxMajorVersion>=5 then   -- MacOSX: .rexxInfo is available
+     do
+        -- 2026-12-29: MacOSX searches "/usr/local/lib" only for programs built with an old SDK, which
+        --             ooRexx 5.1 and 5.2 are not (ooRexx 5.3 looks there itself), hence using ooRexx' lib as well
+        tmpDir=.rexxInfo~libraryPath
+        if tmpDir<>cmd.eLibDir then
+        do
+           tmpTgt=enquote(tmpDir || "/" || cmd.eDLL)
+           if cmd.eUseSymbolicLink?=.true then
+              tmpCmd=cmd.eSymbolicLink srcFn tmpTgt
+           else
+              tmpCmd=cmd.eCopy cmd.eDLL.sourcePath tmpTgt
+
+           call lineout fn, cmd.eEcho qc(tmpCmd)
+           call lineout fn, tmpCmd
+           if cmd.eUseSymbolicLink?=.true then
+              call lineout fn, cmd.eChownOfSymbolicLink tmpTgt
+           else
+              call lineout fn, cmd.eChown tmpTgt
+           call lineout fn, ""
+
+           tmpCmd=cmd.eDelete tmpTgt
+           call lineout ui, cmd.eEcho qc(tmpCmd)
+           call lineout ui, tmpCmd
+           call lineout ui, ""
         end
      end
 
