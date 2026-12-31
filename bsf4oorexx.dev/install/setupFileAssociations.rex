@@ -25,6 +25,8 @@
             2021-07-14, rgf   - on Unix: new routine "determineHomeDir()", new "cmd.eHomeDir"
             2021-07-17, rgf   - little cleanup of code
             2022-08-29, rgf   - changed info text from BSF4ooRexx to BSF4ooRexx850 to indicate new version in effect
+            2026-12-30, rgf   - Unix: "mkdir -p" (no error message, if the directory exists already); no "-v" on
+                                OpenBSD, Solaris, AIX; "/etc/skel/Templates" only, if there is an "/etc/skel"
 
    last svn check-in: $Revision: 640 $ $Author: rony $ $Date: 2010-04-17 22:25:38 +0200 (Sat, 17 Apr 2010) $
 
@@ -545,11 +547,20 @@ createTypeNameEntry: procedure
   cmd.eEcho     = "echo"
   cmd.eCopy     = "cp -pfv"         /* preserve, force, verbose: source target(dir) [works on FAT32/NTFS systems from Linux as well] */
   cmd.eLink     = "ln -fsv"         /* force, symbolic, verbose: source target(dir/)  */
-  cmd.eMkDir755 = "mkdir -v -m u=rwx,go=rx"   /* verbose, created directories have umask 755 */
-  cmd.eMkDir775 = "mkdir -v -m ug=rwx,o=rx"   /* verbose, created directories have umask 775 */
+  cmd.eMkDir755 = "mkdir -p -v -m u=rwx,go=rx"   /* verbose, created directories have umask 755 */
+  cmd.eMkDir775 = "mkdir -p -v -m ug=rwx,o=rx"   /* verbose, created directories have umask 775 */
   cmd.eRm       = "rm -fv"          /* force, verbose */
   cmd.eRmDir    = "rmdir --ignore-fail-on-non-empty -v"  /* no force! verbose, but do not fail */
   cmd.eTouch    = "touch"
+  if pos(opsys~upper, "OSA")>0 then   -- 2026-12-30: OpenBSD, SunOS, AIX: these commands have no option "-v"
+  do
+     cmd.eCopy     = "cp -pf"
+     cmd.eLink     = "ln -fs"
+     cmd.eMkDir755 = "mkdir -p -m u=rwx,go=rx"
+     cmd.eMkDir775 = "mkdir -p -m ug=rwx,o=rx"
+     cmd.eRm       = "rm -f"
+     cmd.eRmDir    = "rmdir"
+  end
 
   cmd.eChown="chown" cmd.eChownUserGroup   -- command to change the owner of the generated un/install scripts
   cmd.eSetExecutable = "chmod 755"  /* set executable for all (user, group, other)  */
@@ -793,6 +804,13 @@ linuxAddIconsDoTheWork: procedure
             -- change owner/group to real user
        ifs~~say(cmd.eChown enQQ(userTemplatesDirName))
        ifs~say
+   end
+
+   if SysFileExists(skelHome)=.false then             -- 2026-12-30: e.g. FreeBSD, macOS
+   do
+      ifs~say
+      ufs~say
+      return
    end
 
    if SysFileExists(skelHome"/Templates")=.false then -- Templates folder does not exist !

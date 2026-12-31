@@ -39,9 +39,9 @@ set CLASSPATH=%CLASSPATH%;%ooo_classes%\unoil.jar;%ooo_classes%\ridl.jar;%ooo_cl
 set CLASSPATH=%CLASSPATH%;F:\download\java\java2s.com-javax.servlet.jsp\javax.servlet.jsp.jar;F:\download\java\java2s.com-javax.servlet.jsp\javax.servlet-3.0.0.v201112011016.jar
 
 @rem do not forget to set the version date in bsf4oorexx.dev\bin\BSF.CLS accordingly as well!
-set releaseDate=20261221
-set runDate=20261221
-set doc_date=20261221
+set releaseDate=20261231
+set runDate=20261231
+set doc_date=20261231
 
 @rem values to use for creating the BSF jarfile
 @rem set bsfDate=20090910
@@ -381,6 +381,9 @@ zip -9r %releaseInstallZip% ApacheLicense2.0.txt
 zip -9 %releaseInstallZip% NOTICE*
 
 zip -d  %releaseInstallZip% "*samples/deprecated*" "*samples/LeePeedin/deprecated*"
+
+if exist BSF4ooRexx_other-systems_%releaseVersion%-%releaseDate%.zip del /q BSF4ooRexx_other-systems_%releaseVersion%-%releaseDate%.zip
+zip -9j BSF4ooRexx_other-systems_%releaseVersion%-%releaseDate%.zip %path2dev%\source_cc\lib\other-systems\*
 
 @rem zip -d  BSF4ooRexx_install bsf4oorexx/samples/version4/
 

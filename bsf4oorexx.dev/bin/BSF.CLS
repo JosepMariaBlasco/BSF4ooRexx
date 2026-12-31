@@ -12,6 +12,19 @@
    needs: ooRexx 5.0.0 (cf. <http://www.ooRexx.org>) and Java 8 or higher
 
    date:
+         2026-12-30, ---rgf   - the ooRexx root class .Object has the methods SEND, START and COPY, hence Java
+                                methods of these names were not reachable without "bsf.dispatch": now the
+                                Java method gets invoked, if the Java object has one, otherwise the ooRexx
+                                method runs (the same rule for all bridges: Java, .NET, Python, Lua); for
+                                Java class objects and for classes imported with bsf.import() the public
+                                static Java methods are regarded; all other messages .Object understands
+                                (e.g. CLASS, REQUEST, SENDWITH, STARTWITH) always remain with ooRexx
+                              - COPY: increases the reference counter in the BSF registry, before the original
+                                lost its Java object as soon as its copy got garbage collected
+                              - new method bsf.hasJavaMethod(name): .true, if the Java object has such a method
+                              - new class method .BSF~bsf.javaMethodNames(javaObject): names of its methods
+                              - new method DISPATCH as a synonym for bsf.dispatch (rare cases, all bridges);
+                                a Java method named "dispatch" gets invoked with o~dispatch("dispatch",...)
          2026-11-03, ---rgf   - increase digits() for 32-bit usage by 1 in id2x() to not get a runtime
                                 error if having an immense amount of objects
          2026-02-22/23, ---rgf  - fix "--enable-native-access" to "--enable-native-access=ALL-UNNAMED",
@@ -1000,7 +1013,7 @@ end
 
    if initialize.bsf.dir() then     -- setup .bsfrexx
    do
-      .bsf4rexx~version="850.20261230" -- set version (date distribution got created)
+      .bsf4rexx~version="850.20261231" -- set version (date distribution got created)
       .bsf4rexx~opSys  =opsys          -- save operating system name as supplied by Rexx' PARSE SOURCE
       .bsf4rexx~opSys1 =opsys~left(1)~upper  -- save operating system name's initial letter in uppercase
       .bsf4rexx~opSys2 =opsys~left(2)~upper  -- save operating system name's first two letters in uppercase
@@ -2058,7 +2071,9 @@ syntax:
    ------------------------------------------------------------- */
 ::METHOD init           guarded CLASS
   -- EXPOSE bsf.null_string bsf.FullJavaClassName bsf.JavaClassObjectProxies bsf.JavaClassObjects dir
-  EXPOSE bsf.null_string bsf.FullJavaClassName rBSF rBsfUninit4JavaBean rBsfRexxProxy rBsfCreateRexxProxy
+  EXPOSE bsf.null_string bsf.FullJavaClassName rBSF rBsfUninit4JavaBean rBsfRexxProxy rBsfCreateRexxProxy javaMethodNames
+
+  javaMethodNames=.stringTable~new  -- cache for the class method bsf.javaMethodNames
 
   bsf.null_string=".NIL"
   bsf.FullJavaClassName=.nil     -- this is an Object Rexx path, hence no fully
@@ -2106,6 +2121,70 @@ syntax:
 syntax:
   raise propagate  -- raise the exception in caller/invoker on the Rexx side
 
+
+
+/* ------------------------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   Class method, returns a StringTable with the uppercased names of the public
+   methods of the Java object that a BSF object stands for; if it is a Java class
+   object (java.lang.Class), then the names of the public static methods of the
+   Java class it represents.
+   The names get determined once for each Java class only (cached in .BSF).
+   ------------------------------------------------------------- */
+::method bsf.javaMethodNames unguarded class
+  expose javaMethodNames
+  use strict arg o
+
+  parse value o~objectName with javaClzName "@"    -- beanName: "javaClassName@hashCode"
+  bClassObject=(javaClzName="java.lang.Class")
+  if bClassObject then key="static" o~getName
+                  else key=javaClzName
+  names=javaMethodNames[key]
+  if names<>.nil then return names                 -- already determined
+
+  names=.stringTable~new
+  javaMethodNames[key]=names                       -- must be saved before any message to a Java object, otherwise
+                                                   -- this method could get called again (without an end)
+  signal on syntax name done                       -- no information available: regard as having no methods
+  if bClassObject then jco=o
+                  else jco=o~getClass
+     -- one string with all methods, e.g. "[public static long java.nio.file.Files.size(...) throws ..., ...]"
+  list=bsf.loadClass("java.util.Arrays")~toString(jco~getMethods)
+  do m over list~substr(2, list~length-2)~makeArray(", ")
+     if bClassObject, m~wordPos("static")=0 then iterate
+     parse var m signature "("
+     names[signature~substr(signature~lastPos(".")+1)~upper]=.true
+  end
+done:
+  return names
+
+
+/* ------------------------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   Class methods for Java classes made available with bsf.import(): messages which the
+   ooRexx root class Object understands, but which the Java class may understand too: a
+   public static Java method of that name wins, otherwise the ooRexx method gets run
+   ------------------------------------------------------------- */
+::method copy unguarded class
+  expose bsf.jco
+  if self~bsf.hasStaticJavaMethod("copy") then forward to (bsf.jco) message ("unknown") array ("copy", arg(1, "A"))
+  forward class (super)
+
+::method send unguarded class
+  expose bsf.jco
+  if self~bsf.hasStaticJavaMethod("send") then forward to (bsf.jco) message ("unknown") array ("send", arg(1, "A"))
+  forward class (super)
+
+::method start unguarded class
+  expose bsf.jco
+  if self~bsf.hasStaticJavaMethod("start") then forward to (bsf.jco) message ("unknown") array ("start", arg(1, "A"))
+  forward class (super)
+
+::method bsf.hasStaticJavaMethod unguarded class private
+  expose bsf.jco
+  use strict arg name
+  if self~bsf.FullJavaClassName=.nil then return .false     -- not a Java class
+  return .bsf~bsf.javaMethodNames(bsf.jco)~hasIndex(name~upper)
 
 
 /* ------------------------------------------------------------------------------------------------- */
@@ -2327,8 +2406,15 @@ syntax1:  -- intercept and thereby clear any condition
    Java method "DISPATCH", which will force the direct usage of UNKNWON);
    will pass all received arguments (starting with the second argument)
    as an array object to UNKNOWN
+
+   2026-12-30: DISPATCH is a synonym for BSF.DISPATCH, all bridges have it (OLEObject has it as well);
+               a Java method named "dispatch" gets invoked with:  o~dispatch("dispatch", ...)
    ------------------------------------------------------------- */
 ::METHOD bsf.dispatch guarded
+  use ARG methodName
+  forward message ("BSF.INVOKE")
+
+::METHOD dispatch     guarded
   use ARG methodName
   forward message ("BSF.INVOKE")
 
@@ -2432,6 +2518,45 @@ syntax:
   raise propagate  -- raise the exception in caller/invoker on the Rexx side
 
 
+
+
+/* ------------------------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   returns .true, if the Java object has a public method with the given name
+   (caseless), .false else; if it is a Java class object then the public static
+   methods of the Java class it represents are regarded
+   ------------------------------------------------------------- */
+::METHOD bsf.hasJavaMethod unguarded
+  use strict arg name
+  return .bsf~bsf.javaMethodNames(self)~hasIndex(name~upper)
+
+
+/* ------------------------------------------------------------------------------------------------- */
+/* -------------------------------------------------------------
+   The ooRexx root class Object has methods for the following messages, therefore UNKNOWN
+   does not get them. As in OLEObject the Java method gets invoked, if the Java object has
+   one with that name, otherwise the method of the ooRexx root class gets run.
+
+   Note: all other messages the root class Object understands always remain with ooRexx, e.g. CLASS
+         or REQUEST (ooRexx sends REQUEST itself, e.g. for SAY); if a Java object has a method with
+         such a name use dispatch("class").
+   ------------------------------------------------------------- */
+::METHOD send unguarded
+  if self~bsf.hasJavaMethod("send") then forward message ("unknown") array ("send", arg(1, "A"))
+  forward class (super)
+
+::METHOD start unguarded
+  if self~bsf.hasJavaMethod("start") then forward message ("unknown") array ("start", arg(1, "A"))
+  forward class (super)
+
+/* The copy refers to the same Java object, and its UNINIT will decrease the reference counter in
+   the BSF registry: therefore increase the counter, otherwise the original loses its Java object */
+::METHOD copy unguarded
+  if self~bsf.hasJavaMethod("copy") then forward message ("unknown") array ("copy", arg(1, "A"))
+  forward class (super) continue
+  newObject=result
+  self~class~rBSF~call("increaseRefCounter", newObject~objectName)
+  return newObject
 
 
 /* ------------------------------------------------------------------------------------------------- */
@@ -3227,6 +3352,15 @@ syntax2:    -- just clear condition
 
 
 /* ------------------------------------------------------------------------------------------------- */
+::METHOD copy unguarded             -- UNINIT releases "indexArray" too, therefore count it as well
+  expose indexArray
+  forward class (super) continue
+  newObject=result
+  self~class~rBSF~call("increaseRefCounter", indexArray~objectName)
+  return newObject
+
+
+/* ------------------------------------------------------------------------------------------------- */
 ::METHOD dimension   guarded
   expose dimension dimensions
 
@@ -3516,6 +3650,10 @@ syntax:
 ::METHOD uninit    guarded         -- intercept destructor message, don't remove BSF registry entry
 
   NOP
+
+/* ------------------------------------------------------------------------------------------------- */
+::METHOD copy      unguarded       -- UNINIT does not release anything, therefore do not count the copy
+  return self~copy:.object
 
 
 /* ================================================================================================= */
