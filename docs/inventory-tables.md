@@ -26,216 +26,225 @@ Environment entries set by this package:
 
 ### BSF.CLS
 
-`bsf4oorexx.dev/bin/BSF.CLS`; 194 public items, 85 non-public. Requires: `BSF4ooRexx850` library (line 1048).
+`bsf4oorexx.dev/bin/BSF.CLS`; 203 public items, 88 non-public. Requires: `BSF4ooRexx850` library (line 1061).
 
 | Item | Kind | Flags | Line | Src | Refcard | Tests |
 |---|---|---|---:|---|---|---:|
-| `xBSF` | routine | external: `LIBRARY BSF4ooRexx850 BSF` | 1056 | comment | - | 1 |
-| `xBsfCreateRexxProxy` | routine | external: `LIBRARY BSF4ooRexx850 BsfCreateRexxProxy` | 1057 | - | - | 0 |
-| `xBsfRexxProxy` | routine | external: `LIBRARY BSF4ooRexx850 BsfRexxProxy` | 1058 | - | - | 0 |
-| `xBsfUninit4JavaBean` | routine | external: `LIBRARY BSF4ooRexx850 BsfUninit4JavaBean` | 1059 | - | - | 0 |
-| `xBsfLoadJava` | routine | external: `LIBRARY BSF4ooRexx850 BsfLoadJava` | 1060 | - | - | 0 |
-| `makeBSF4ooRexxLookLikeMacOSX` | routine |  | 1082 | comment | - | 0 |
-| `box` | routine |  | 1327 | comment | yes | 14 |
-| `box.strictArg` | routine |  | 1389 | comment | - | 4 |
-| `unbox` | routine |  | 1457 | comment | yes | 2 |
-| `unbox_ori` | routine |  | 1473 | - | - | 0 |
-| `parseJavaOptions` | routine |  | 1541 | doc | - | 0 |
-| `iif` | routine |  | 1915 | comment | yes | 0 |
-| `bsf.wrap` | routine |  | 1979 | comment | yes | 7 |
-| `BSF4REXX` | class |  | 2024 | doc | yes | 52 |
-| `BSF4REXX~init` | method | guarded class | 2027 | comment | n/a | n/a |
-| `BSF4REXX~bsf.dir` | attribute | get guarded class | 2032 | comment | - | 0 |
-| `BSF4REXX~bsf.dir` | attribute | set guarded class | 2035 | comment | - | 0 |
-| `BSF4REXX~unknown` | method | guarded class | 2041 | comment | n/a | n/a |
-| `BSF` | class |  | 2052 | comment | yes | 84 |
-| `BSF~init` | method | guarded class | 2059 | comment | n/a | n/a |
-| `BSF~rBSF` | attribute | guarded class | 2074 | comment | - | 0 |
-| `BSF~rBsfUninit4JavaBean` | attribute | guarded class | 2076 | comment | - | 0 |
-| `BSF~rBsfRexxProxy` | attribute | guarded class | 2078 | comment | - | 0 |
-| `BSF~rBsfCreateRexxProxy` | attribute | guarded class | 2080 | comment | - | 0 |
-| `BSF~unknown` | method | class unguarded | 2087 | comment | n/a | n/a |
-| `BSF~bsf.setBSF4RexxInfos` | method | guarded class | 2122 | comment | - | 0 |
-| `BSF~bsf.import` | method | guarded class | 2148 | comment | yes | 16 |
-| `BSF~bsf.importClass` | method | guarded class | 2204 | comment | yes | 9 |
-| `BSF~bsf.attachNewStrict` | method | guarded class | 2215 | comment | - | 0 |
-| `BSF~bsf.FullJavaClassName` | method | guarded class | 2230 | comment | - | 0 |
-| `BSF~bsf.null_string` | attribute | get unguarded class | 2247 | comment | - | 0 |
-| `BSF~bsf.null_string` | attribute | set guarded class | 2249 | comment | - | 0 |
-| `BSF~rii_id` | attribute | get guarded | 2255 | comment | - | 0 |
-| `BSF~init` | method | guarded | 2263 | comment | n/a | n/a |
-| `BSF~uninit` | method | guarded | 2308 | comment | n/a | n/a |
-| `BSF~bsf.dispatch` | method | guarded | 2331 | comment | yes | 1 |
-| `BSF~makearray` | method | guarded | 2350 | comment | n/a | n/a |
-| `BSF~supplier` | method | guarded | 2370 | comment | n/a | n/a |
-| `BSF~unknown` | method | unguarded | 2392 | comment | n/a | n/a |
-| `BSF~bsf.addEventListener` | method | guarded | 2458 | comment | - | 0 |
-| `BSF~bsf.exit` | method | guarded | 2476 | comment | yes | 0 |
-| `BSF~bsf.invoke` | method | guarded | 2481 | comment | yes | 1 |
-| `BSF~bsf.invokeJSO` | method | guarded | 2488 | comment | - | 1 |
-| `BSF~bsf.invokeStrict` | method | guarded | 2507 | comment | yes | 4 |
-| `BSF~bsf.invokeStrictJSO` | method | guarded | 2526 | comment | - | 0 |
-| `BSF~bsf.isArray` | method | unguarded | 2544 | comment | - | 0 |
-| `BSF~bsf.getFieldValue` | method | guarded | 2548 | comment | yes | 2 |
-| `BSF~bsf.getFieldValueJSO` | method | guarded | 2564 | comment | - | 1 |
-| `BSF~bsf.getFieldValueStrict` | method | guarded | 2580 | comment | yes | 4 |
-| `BSF~bsf.getFieldValueStrictJSO` | method | guarded | 2599 | comment | - | 1 |
-| `BSF~bsf.setFieldValue` | method | guarded | 2616 | comment | yes | 2 |
-| `BSF~bsf.setFieldValueStrict` | method | guarded | 2633 | comment | yes | 3 |
-| `BSF~bsf.getPropertyValue` | method | guarded | 2652 | comment | yes | 0 |
-| `BSF~bsf.getPropertyValueJSO` | method | guarded | 2669 | comment | - | 1 |
-| `BSF~bsf.setPropertyValue` | method | guarded | 2686 | comment | yes | 0 |
-| `BSF~bsf.setPropertyValueStrict` | method | guarded | 2704 | comment | yes | 0 |
-| `BSF~bsf.isA` | method | guarded | 2723 | comment | yes | 4 |
-| `BSF~bsf.exit` | method | class guarded | 2751 | comment | yes | 0 |
-| `BSF~bsf.sleep` | method | class guarded | 2776 | comment | yes | 1 |
-| `BSF~bsf.loadClass` | method | guarded class | 2796 | comment | yes | 18 |
-| `BSF~bsf.lookupBean` | method | guarded class | 2818 | comment | yes | 1 |
-| `BSF~bsf.pollEventText` | method | guarded class | 2836 | comment | yes | 1 |
-| `BSF~bsf.getStaticValue` | method | guarded class | 2858 | comment | yes | 2 |
-| `BSF~bsf.getStaticValueJSO` | method | guarded class | 2875 | comment | - | 1 |
-| `BSF~bsf.getStaticValueStrict` | method | guarded class | 2892 | comment | yes | 2 |
-| `BSF~bsf.getStaticValueStrictJSO` | method | guarded class | 2909 | comment | - | 0 |
-| `BSF~bsf.postEventText` | method | guarded class | 2926 | comment | yes | 1 |
-| `BSF~bsf.wrapArray` | method | unguarded class | 2948 | comment | yes | 0 |
-| `BSF~bsf.createArray` | method | guarded class | 2965 | comment | yes | 4 |
-| `BSF~bsf.createArrayOf` | method | guarded class | 2989 | comment | - | 9 |
-| `BSF~bsf.createJavaArray` | method | guarded class | 3019 | comment | yes | 1 |
-| `BSF~bsf.createJavaArrayOf` | method | guarded class | 3028 | comment | yes | 14 |
-| `BSF~bsf.wrapEnumeration` | method | guarded class | 3033 | comment | - | 0 |
-| `BSF~bsf.setRexxNullString` | method | guarded class | 3052 | comment | yes | 1 |
-| `BSF~bsf.haltThread` | method | guarded class | 3074 | comment | yes | 0 |
-| `BSF~bsf.wrap` | method | unguarded class | 3097 | comment | yes | 7 |
-| `bsf.import` | routine |  | 3538 | comment | yes | 16 |
-| `bsf.importClass` | routine |  | 3567 | comment | yes | 9 |
-| `bsf.loadClass` | routine |  | 3589 | doc | yes | 18 |
-| `bsf.lookupBean` | routine |  | 3599 | comment | yes | 1 |
-| `bsf.unregisterBean` | routine |  | 3605 | comment | yes | 1 |
-| `bsf.pollEventText` | routine |  | 3611 | comment | yes | 1 |
-| `bsf.postEventText` | routine |  | 3625 | comment | yes | 1 |
-| `bsf.getStaticValue` | routine |  | 3640 | comment | yes | 2 |
-| `bsf.getStaticValueJSO` | routine |  | 3648 | comment | - | 1 |
-| `bsf.getStaticValueStrict` | routine |  | 3656 | comment | yes | 2 |
-| `bsf.getStaticValueStrictJSO` | routine |  | 3664 | comment | - | 0 |
-| `bsf.getConstant` | routine |  | 3672 | comment | yes | 1 |
-| `bsf.getConstantJSO` | routine |  | 3680 | comment | - | 1 |
-| `bsf.createArray` | routine |  | 3688 | comment | yes | 4 |
-| `bsf.createArrayOf` | routine |  | 3709 | comment | - | 9 |
-| `bsf.createJavaArray` | routine |  | 3740 | comment | yes | 1 |
-| `bsf.createJavaArrayOf` | routine |  | 3761 | comment | yes | 14 |
-| `bsf.version` | routine |  | 3793 | comment | yes | 1 |
-| `bsf.haltThread` | routine |  | 3814 | comment | yes | 0 |
-| `bsf.isA` | routine |  | 3836 | comment | yes | 4 |
-| `bsf.getSlotDir` | routine |  | 3858 | comment | - | 0 |
-| `bsf.wrapStaticFields` | routine |  | 3876 | comment | yes | 0 |
-| `pp` | routine |  | 4025 | comment | yes | n/a |
-| `bsf.dialog` | class |  | 4136 | comment | yes | 0 |
-| `bsf.dialog~init` | method | class guarded | 4142 | comment | n/a | n/a |
-| `bsf.dialog~getMessageType` | method | guarded class | 4151 | comment | - | 0 |
-| `bsf.dialog~setDefaultComponent` | method | guarded class | 4161 | - | - | 0 |
-| `bsf.dialog~javaDialogClass` | method | guarded class | 4167 | comment | - | 0 |
-| `bsf.dialog~dlgConstants` | method | guarded class | 4177 | comment | - | 0 |
-| `bsf.dialog~unknown` | method | guarded class | 4223 | comment | n/a | n/a |
-| `bsf.dialog~component` | method | guarded attribute | 4235 | comment | - | 1 |
-| `bsf.dialog~init` | method | guarded | 4237 | comment | n/a | n/a |
-| `bsf.dialog~dialogBox` | method | guarded | 4245 | comment | yes | 0 |
-| `bsf.dialog~inputBox` | method | guarded | 4328 | comment | yes | 0 |
-| `bsf.dialog~messageBox` | method | guarded | 4414 | comment | yes | 0 |
-| `bsf.createProxyClass` | routine |  | 4529 | comment | - | 1 |
-| `bsf.stringToUtf8` | routine |  | 4623 | doc | - | 1 |
-| `bsf.utf8ToString` | routine |  | 4638 | doc | - | 1 |
-| `bsf.utf8stringAsJSO` | routine |  | 4656 | doc | - | 1 |
-| `bsf.JSOasUtf8string` | routine |  | 4670 | doc | - | 1 |
-| `bsf.stringAsJSO` | routine |  | 4698 | doc | - | 0 |
-| `bsf.asString` | routine |  | 4713 | doc | - | 0 |
-| `BSF.terminateRexxEngine` | routine |  | 4738 | comment | yes | 0 |
-| `bsf.redirectTo` | routine |  | 4777 | doc | yes | 2 |
-| `BSF.InputStream` | class | subclass inputstream | 4925 | comment | - | 1 |
-| `BSF.InputStream~javaObject` | attribute | guarded | 4927 | comment | - | 5 |
-| `BSF.InputStream~isReader` | attribute | guarded | 4929 | comment | - | 1 |
-| `BSF.InputStream~prefix` | attribute | guarded | 4931 | comment | yes | 1 |
-| `BSF.InputStream~string` | method | guarded | 4933 | - | n/a | n/a |
-| `BSF.InputStream~init` | method | guarded | 4941 | comment | n/a | n/a |
-| `BSF.InputStream~charIn` | method | guarded | 4954 | comment | n/a | n/a |
-| `BSF.InputStream~chars` | method | guarded | 4996 | comment | n/a | n/a |
-| `BSF.InputStream~lineIn` | method | guarded | 5005 | comment | n/a | n/a |
-| `BSF.OutputStream` | class | subclass outputstream | 5028 | comment | - | 1 |
-| `BSF.OutputStream~javaObject` | attribute | guarded | 5030 | comment | - | 5 |
-| `BSF.OutputStream~isWriter` | attribute | guarded | 5032 | comment | - | 1 |
-| `BSF.OutputStream~prefix` | attribute | guarded | 5034 | comment | yes | 1 |
-| `BSF.OutputStream~endOfLine` | attribute | guarded | 5036 | comment | - | 0 |
-| `BSF.OutputStream~doFlush` | attribute | guarded | 5038 | comment | - | 0 |
-| `BSF.OutputStream~string` | method | guarded | 5040 | - | n/a | n/a |
-| `BSF.OutputStream~init` | method | guarded | 5054 | doc | n/a | n/a |
-| `BSF.OutputStream~charOut` | method | guarded | 5071 | comment | n/a | n/a |
-| `BSF.OutputStream~lineOut` | method | guarded | 5110 | comment | n/a | n/a |
-| `BSF.OutputStream~say` | method | guarded | 5140 | - | n/a | n/a |
-| `JSR223` | class |  | 5149 | doc | - | 0 |
-| `JSR223~ENGINE_SCOPE` | constant | 100 | 5152 | comment | - | 1 |
-| `JSR223~GLOBAL_SCOPE` | constant | 200 | 5154 | comment | - | 1 |
-| `JSR223~showWarnings` | attribute | guarded class | 5157 | comment | - | 0 |
-| `JSR223~showDebugs` | attribute | guarded class | 5159 | comment | - | 0 |
-| `JSR223~init` | method | guarded class | 5162 | comment | n/a | n/a |
-| `JSR223~getBindings` | method | guarded class | 5177 | doc | - | 1 |
-| `JSR223~normalizeName` | method | guarded class | 5203 | doc | - | 0 |
-| `JSR223~ScriptContext2RexxDir` | method | guarded class | 5241 | doc | - | 1 |
-| `JSR223~getAttribute` | method | guarded class | 5315 | doc | - | 0 |
-| `JSR223~getAttributes` | method | guarded class | 5352 | doc | - | 0 |
-| `JSR223~setAttribute` | method | guarded class | 5389 | doc | - | 0 |
-| `JSR223~get` | method | guarded class | 5560 | doc | n/a | n/a |
-| `JSR223~set` | method | guarded class | 5716 | doc | n/a | n/a |
-| `FxGUIThread` | class | subclass abstractguithread | 6209 | doc | - | 0 |
-| `FxGUIThread~init` | method | guarded class | 6213 | doc | n/a | n/a |
-| `FxGUIThread~msgQueue` | attribute | get guarded class | 6218 | - | - | 0 |
-| `FxGUIThread~runnable` | attribute | get guarded class | 6219 | - | - | 2 |
-| `FxGUIThread~JavaGuiUtilityClz` | attribute | get guarded class | 6220 | - | - | 0 |
-| `FxGUIThread~waitingToRun` | attribute | guarded class | 6221 | - | - | 0 |
-| `FxGUIThread~isGuiThread` | method | guarded class | 6239 | doc | - | 0 |
-| `FxGUIThread~invokeOnGuiThread` | method | guarded class | 6248 | doc | - | 0 |
-| `AwtGUIThread` | class | subclass abstractguithread | 6269 | doc | - | 0 |
-| `AwtGUIThread~init` | method | guarded class | 6273 | doc | n/a | n/a |
-| `AwtGUIThread~msgQueue` | attribute | get guarded class | 6278 | - | - | 0 |
-| `AwtGUIThread~runnable` | attribute | get guarded class | 6279 | - | - | 2 |
-| `AwtGUIThread~JavaGuiUtilityClz` | attribute | get guarded class | 6280 | - | - | 0 |
-| `AwtGUIThread~waitingToRun` | attribute | guarded class | 6281 | - | - | 0 |
-| `AwtGUIThread~isGuiThread` | method | guarded class | 6297 | doc | - | 0 |
-| `AwtGUIThread~invokeOnGuiThread` | method | guarded class | 6306 | doc | - | 0 |
-| `Slot.Argument` | class | subclass directory | 6422 | doc | - | 0 |
-| `bsf.compile` | routine |  | 6440 | doc | - | 1 |
-| `bsf.iconv` | routine |  | 6545 | doc | - | 0 |
-| `bsf.contextClassLoader` | routine |  | 6577 | doc | - | 0 |
-| `ppJavaExceptionChain` | routine |  | 6668 | doc | - | 2 |
-| `id2x` | routine |  | 6727 | doc | - | 0 |
-| `bsf.initRAJinstance` | routine |  | 6745 | doc | - | 0 |
-| `BSF.ClipBoard` | class |  | 6796 | doc | - | 0 |
-| `BSF.ClipBoard~loadPeerClass` | method | package class | 6802 | doc | - | 0 |
-| `BSF.ClipBoard~defaultCodePage` | attribute | class | 6816 | comment | - | 0 |
-| `BSF.ClipBoard~clipboard` | method | class | 6822 | doc | - | 0 |
-| `BSF.ClipBoard~isEmpty` | method | class | 6830 | doc | - | 1 |
-| `BSF.ClipBoard~dataFlavors` | attribute | get class | 6843 | doc | - | 0 |
-| `BSF.ClipBoard~getDataFlavors` | method | class | 6851 | doc | - | 0 |
-| `BSF.ClipBoard~clear` | method | class | 6862 | doc | - | 2 |
-| `BSF.ClipBoard~image` | attribute | set class | 6876 | doc | - | 6 |
-| `BSF.ClipBoard~setImage` | method | class | 6888 | doc | - | 0 |
-| `BSF.ClipBoard~setImageWithoutAlpha` | method | class | 6906 | doc | - | 0 |
-| `BSF.ClipBoard~image` | attribute | get class | 6919 | doc | - | 6 |
-| `BSF.ClipBoard~getImage` | method | class | 6926 | doc | - | 0 |
-| `BSF.ClipBoard~string` | attribute | set class | 6943 | doc | n/a | n/a |
-| `BSF.ClipBoard~setString` | method | class | 6958 | doc | - | 0 |
-| `BSF.ClipBoard~string` | attribute | get class | 6978 | doc | n/a | n/a |
-| `BSF.ClipBoard~getString` | method | class | 6990 | doc | - | 2 |
+| `xBSF` | routine | external: `LIBRARY BSF4ooRexx850 BSF` | 1069 | comment | - | 1 |
+| `xBsfCreateRexxProxy` | routine | external: `LIBRARY BSF4ooRexx850 BsfCreateRexxProxy` | 1070 | - | - | 0 |
+| `xBsfRexxProxy` | routine | external: `LIBRARY BSF4ooRexx850 BsfRexxProxy` | 1071 | - | - | 0 |
+| `xBsfUninit4JavaBean` | routine | external: `LIBRARY BSF4ooRexx850 BsfUninit4JavaBean` | 1072 | - | - | 0 |
+| `xBsfLoadJava` | routine | external: `LIBRARY BSF4ooRexx850 BsfLoadJava` | 1073 | - | - | 0 |
+| `makeBSF4ooRexxLookLikeMacOSX` | routine |  | 1095 | comment | - | 0 |
+| `box` | routine |  | 1340 | comment | yes | 14 |
+| `box.strictArg` | routine |  | 1402 | comment | - | 4 |
+| `unbox` | routine |  | 1470 | comment | yes | 2 |
+| `unbox_ori` | routine |  | 1486 | - | - | 0 |
+| `parseJavaOptions` | routine |  | 1554 | doc | - | 0 |
+| `iif` | routine |  | 1928 | comment | yes | 0 |
+| `bsf.wrap` | routine |  | 1992 | comment | yes | 7 |
+| `BSF4REXX` | class |  | 2037 | doc | yes | 52 |
+| `BSF4REXX~init` | method | guarded class | 2040 | comment | n/a | n/a |
+| `BSF4REXX~bsf.dir` | attribute | get guarded class | 2045 | comment | - | 0 |
+| `BSF4REXX~bsf.dir` | attribute | set guarded class | 2048 | comment | - | 0 |
+| `BSF4REXX~unknown` | method | guarded class | 2054 | comment | n/a | n/a |
+| `BSF` | class |  | 2065 | comment | yes | 84 |
+| `BSF~init` | method | guarded class | 2072 | comment | n/a | n/a |
+| `BSF~rBSF` | attribute | guarded class | 2089 | comment | - | 0 |
+| `BSF~rBsfUninit4JavaBean` | attribute | guarded class | 2091 | comment | - | 0 |
+| `BSF~rBsfRexxProxy` | attribute | guarded class | 2093 | comment | - | 0 |
+| `BSF~rBsfCreateRexxProxy` | attribute | guarded class | 2095 | comment | - | 0 |
+| `BSF~unknown` | method | class unguarded | 2102 | comment | n/a | n/a |
+| `BSF~bsf.javaMethodNames` | method | unguarded class | 2134 | comment | - | 0 |
+| `BSF~copy` | method | unguarded class | 2168 | comment | - | 4 |
+| `BSF~send` | method | unguarded class | 2173 | - | yes | 10 |
+| `BSF~start` | method | unguarded class | 2178 | - | n/a | n/a |
+| `BSF~bsf.setBSF4RexxInfos` | method | guarded class | 2201 | comment | - | 0 |
+| `BSF~bsf.import` | method | guarded class | 2227 | comment | yes | 16 |
+| `BSF~bsf.importClass` | method | guarded class | 2283 | comment | yes | 9 |
+| `BSF~bsf.attachNewStrict` | method | guarded class | 2294 | comment | - | 0 |
+| `BSF~bsf.FullJavaClassName` | method | guarded class | 2309 | comment | - | 0 |
+| `BSF~bsf.null_string` | attribute | get unguarded class | 2326 | comment | - | 0 |
+| `BSF~bsf.null_string` | attribute | set guarded class | 2328 | comment | - | 0 |
+| `BSF~rii_id` | attribute | get guarded | 2334 | comment | - | 0 |
+| `BSF~init` | method | guarded | 2342 | comment | n/a | n/a |
+| `BSF~uninit` | method | guarded | 2387 | comment | n/a | n/a |
+| `BSF~bsf.dispatch` | method | guarded | 2413 | comment | yes | 1 |
+| `BSF~dispatch` | method | guarded | 2417 | - | yes | 0 |
+| `BSF~makearray` | method | guarded | 2436 | comment | n/a | n/a |
+| `BSF~supplier` | method | guarded | 2456 | comment | n/a | n/a |
+| `BSF~unknown` | method | unguarded | 2478 | comment | n/a | n/a |
+| `BSF~bsf.hasJavaMethod` | method | unguarded | 2529 | comment | - | 0 |
+| `BSF~send` | method | unguarded | 2544 | comment | yes | 10 |
+| `BSF~start` | method | unguarded | 2548 | - | n/a | n/a |
+| `BSF~copy` | method | unguarded | 2554 | comment | - | 4 |
+| `BSF~bsf.addEventListener` | method | guarded | 2583 | comment | - | 0 |
+| `BSF~bsf.exit` | method | guarded | 2601 | comment | yes | 0 |
+| `BSF~bsf.invoke` | method | guarded | 2606 | comment | yes | 1 |
+| `BSF~bsf.invokeJSO` | method | guarded | 2613 | comment | - | 1 |
+| `BSF~bsf.invokeStrict` | method | guarded | 2632 | comment | yes | 4 |
+| `BSF~bsf.invokeStrictJSO` | method | guarded | 2651 | comment | - | 0 |
+| `BSF~bsf.isArray` | method | unguarded | 2669 | comment | - | 0 |
+| `BSF~bsf.getFieldValue` | method | guarded | 2673 | comment | yes | 2 |
+| `BSF~bsf.getFieldValueJSO` | method | guarded | 2689 | comment | - | 1 |
+| `BSF~bsf.getFieldValueStrict` | method | guarded | 2705 | comment | yes | 4 |
+| `BSF~bsf.getFieldValueStrictJSO` | method | guarded | 2724 | comment | - | 1 |
+| `BSF~bsf.setFieldValue` | method | guarded | 2741 | comment | yes | 2 |
+| `BSF~bsf.setFieldValueStrict` | method | guarded | 2758 | comment | yes | 3 |
+| `BSF~bsf.getPropertyValue` | method | guarded | 2777 | comment | yes | 0 |
+| `BSF~bsf.getPropertyValueJSO` | method | guarded | 2794 | comment | - | 1 |
+| `BSF~bsf.setPropertyValue` | method | guarded | 2811 | comment | yes | 0 |
+| `BSF~bsf.setPropertyValueStrict` | method | guarded | 2829 | comment | yes | 0 |
+| `BSF~bsf.isA` | method | guarded | 2848 | comment | yes | 4 |
+| `BSF~bsf.exit` | method | class guarded | 2876 | comment | yes | 0 |
+| `BSF~bsf.sleep` | method | class guarded | 2901 | comment | yes | 1 |
+| `BSF~bsf.loadClass` | method | guarded class | 2921 | comment | yes | 18 |
+| `BSF~bsf.lookupBean` | method | guarded class | 2943 | comment | yes | 1 |
+| `BSF~bsf.pollEventText` | method | guarded class | 2961 | comment | yes | 1 |
+| `BSF~bsf.getStaticValue` | method | guarded class | 2983 | comment | yes | 2 |
+| `BSF~bsf.getStaticValueJSO` | method | guarded class | 3000 | comment | - | 1 |
+| `BSF~bsf.getStaticValueStrict` | method | guarded class | 3017 | comment | yes | 2 |
+| `BSF~bsf.getStaticValueStrictJSO` | method | guarded class | 3034 | comment | - | 0 |
+| `BSF~bsf.postEventText` | method | guarded class | 3051 | comment | yes | 1 |
+| `BSF~bsf.wrapArray` | method | unguarded class | 3073 | comment | yes | 0 |
+| `BSF~bsf.createArray` | method | guarded class | 3090 | comment | yes | 4 |
+| `BSF~bsf.createArrayOf` | method | guarded class | 3114 | comment | - | 9 |
+| `BSF~bsf.createJavaArray` | method | guarded class | 3144 | comment | yes | 1 |
+| `BSF~bsf.createJavaArrayOf` | method | guarded class | 3153 | comment | yes | 14 |
+| `BSF~bsf.wrapEnumeration` | method | guarded class | 3158 | comment | - | 0 |
+| `BSF~bsf.setRexxNullString` | method | guarded class | 3177 | comment | yes | 1 |
+| `BSF~bsf.haltThread` | method | guarded class | 3199 | comment | yes | 0 |
+| `BSF~bsf.wrap` | method | unguarded class | 3222 | comment | yes | 7 |
+| `bsf.import` | routine |  | 3676 | comment | yes | 16 |
+| `bsf.importClass` | routine |  | 3705 | comment | yes | 9 |
+| `bsf.loadClass` | routine |  | 3727 | doc | yes | 18 |
+| `bsf.lookupBean` | routine |  | 3737 | comment | yes | 1 |
+| `bsf.unregisterBean` | routine |  | 3743 | comment | yes | 1 |
+| `bsf.pollEventText` | routine |  | 3749 | comment | yes | 1 |
+| `bsf.postEventText` | routine |  | 3763 | comment | yes | 1 |
+| `bsf.getStaticValue` | routine |  | 3778 | comment | yes | 2 |
+| `bsf.getStaticValueJSO` | routine |  | 3786 | comment | - | 1 |
+| `bsf.getStaticValueStrict` | routine |  | 3794 | comment | yes | 2 |
+| `bsf.getStaticValueStrictJSO` | routine |  | 3802 | comment | - | 0 |
+| `bsf.getConstant` | routine |  | 3810 | comment | yes | 1 |
+| `bsf.getConstantJSO` | routine |  | 3818 | comment | - | 1 |
+| `bsf.createArray` | routine |  | 3826 | comment | yes | 4 |
+| `bsf.createArrayOf` | routine |  | 3847 | comment | - | 9 |
+| `bsf.createJavaArray` | routine |  | 3878 | comment | yes | 1 |
+| `bsf.createJavaArrayOf` | routine |  | 3899 | comment | yes | 14 |
+| `bsf.version` | routine |  | 3931 | comment | yes | 1 |
+| `bsf.haltThread` | routine |  | 3952 | comment | yes | 0 |
+| `bsf.isA` | routine |  | 3974 | comment | yes | 4 |
+| `bsf.getSlotDir` | routine |  | 3996 | comment | - | 0 |
+| `bsf.wrapStaticFields` | routine |  | 4014 | comment | yes | 0 |
+| `pp` | routine |  | 4163 | comment | yes | n/a |
+| `bsf.dialog` | class |  | 4274 | comment | yes | 0 |
+| `bsf.dialog~init` | method | class guarded | 4280 | comment | n/a | n/a |
+| `bsf.dialog~getMessageType` | method | guarded class | 4289 | comment | - | 0 |
+| `bsf.dialog~setDefaultComponent` | method | guarded class | 4299 | - | - | 0 |
+| `bsf.dialog~javaDialogClass` | method | guarded class | 4305 | comment | - | 0 |
+| `bsf.dialog~dlgConstants` | method | guarded class | 4315 | comment | - | 0 |
+| `bsf.dialog~unknown` | method | guarded class | 4361 | comment | n/a | n/a |
+| `bsf.dialog~component` | method | guarded attribute | 4373 | comment | - | 1 |
+| `bsf.dialog~init` | method | guarded | 4375 | comment | n/a | n/a |
+| `bsf.dialog~dialogBox` | method | guarded | 4383 | comment | yes | 0 |
+| `bsf.dialog~inputBox` | method | guarded | 4466 | comment | yes | 0 |
+| `bsf.dialog~messageBox` | method | guarded | 4552 | comment | yes | 0 |
+| `bsf.createProxyClass` | routine |  | 4667 | comment | - | 1 |
+| `bsf.stringToUtf8` | routine |  | 4761 | doc | - | 1 |
+| `bsf.utf8ToString` | routine |  | 4776 | doc | - | 1 |
+| `bsf.utf8stringAsJSO` | routine |  | 4794 | doc | - | 1 |
+| `bsf.JSOasUtf8string` | routine |  | 4808 | doc | - | 1 |
+| `bsf.stringAsJSO` | routine |  | 4836 | doc | - | 0 |
+| `bsf.asString` | routine |  | 4851 | doc | - | 0 |
+| `BSF.terminateRexxEngine` | routine |  | 4876 | comment | yes | 0 |
+| `bsf.redirectTo` | routine |  | 4915 | doc | yes | 2 |
+| `BSF.InputStream` | class | subclass inputstream | 5063 | comment | - | 1 |
+| `BSF.InputStream~javaObject` | attribute | guarded | 5065 | comment | - | 5 |
+| `BSF.InputStream~isReader` | attribute | guarded | 5067 | comment | - | 1 |
+| `BSF.InputStream~prefix` | attribute | guarded | 5069 | comment | yes | 1 |
+| `BSF.InputStream~string` | method | guarded | 5071 | - | n/a | n/a |
+| `BSF.InputStream~init` | method | guarded | 5079 | comment | n/a | n/a |
+| `BSF.InputStream~charIn` | method | guarded | 5092 | comment | n/a | n/a |
+| `BSF.InputStream~chars` | method | guarded | 5134 | comment | n/a | n/a |
+| `BSF.InputStream~lineIn` | method | guarded | 5143 | comment | n/a | n/a |
+| `BSF.OutputStream` | class | subclass outputstream | 5166 | comment | - | 1 |
+| `BSF.OutputStream~javaObject` | attribute | guarded | 5168 | comment | - | 5 |
+| `BSF.OutputStream~isWriter` | attribute | guarded | 5170 | comment | - | 1 |
+| `BSF.OutputStream~prefix` | attribute | guarded | 5172 | comment | yes | 1 |
+| `BSF.OutputStream~endOfLine` | attribute | guarded | 5174 | comment | - | 0 |
+| `BSF.OutputStream~doFlush` | attribute | guarded | 5176 | comment | - | 0 |
+| `BSF.OutputStream~string` | method | guarded | 5178 | - | n/a | n/a |
+| `BSF.OutputStream~init` | method | guarded | 5192 | doc | n/a | n/a |
+| `BSF.OutputStream~charOut` | method | guarded | 5209 | comment | n/a | n/a |
+| `BSF.OutputStream~lineOut` | method | guarded | 5248 | comment | n/a | n/a |
+| `BSF.OutputStream~say` | method | guarded | 5278 | - | n/a | n/a |
+| `JSR223` | class |  | 5287 | doc | - | 0 |
+| `JSR223~ENGINE_SCOPE` | constant | 100 | 5290 | comment | - | 1 |
+| `JSR223~GLOBAL_SCOPE` | constant | 200 | 5292 | comment | - | 1 |
+| `JSR223~showWarnings` | attribute | guarded class | 5295 | comment | - | 0 |
+| `JSR223~showDebugs` | attribute | guarded class | 5297 | comment | - | 0 |
+| `JSR223~init` | method | guarded class | 5300 | comment | n/a | n/a |
+| `JSR223~getBindings` | method | guarded class | 5315 | doc | - | 1 |
+| `JSR223~normalizeName` | method | guarded class | 5341 | doc | - | 0 |
+| `JSR223~ScriptContext2RexxDir` | method | guarded class | 5379 | doc | - | 1 |
+| `JSR223~getAttribute` | method | guarded class | 5453 | doc | - | 0 |
+| `JSR223~getAttributes` | method | guarded class | 5490 | doc | - | 0 |
+| `JSR223~setAttribute` | method | guarded class | 5527 | doc | - | 0 |
+| `JSR223~get` | method | guarded class | 5698 | doc | n/a | n/a |
+| `JSR223~set` | method | guarded class | 5854 | doc | n/a | n/a |
+| `FxGUIThread` | class | subclass abstractguithread | 6347 | doc | - | 0 |
+| `FxGUIThread~init` | method | guarded class | 6351 | doc | n/a | n/a |
+| `FxGUIThread~msgQueue` | attribute | get guarded class | 6356 | - | - | 0 |
+| `FxGUIThread~runnable` | attribute | get guarded class | 6357 | - | - | 2 |
+| `FxGUIThread~JavaGuiUtilityClz` | attribute | get guarded class | 6358 | - | - | 0 |
+| `FxGUIThread~waitingToRun` | attribute | guarded class | 6359 | - | - | 0 |
+| `FxGUIThread~isGuiThread` | method | guarded class | 6377 | doc | - | 0 |
+| `FxGUIThread~invokeOnGuiThread` | method | guarded class | 6386 | doc | - | 0 |
+| `AwtGUIThread` | class | subclass abstractguithread | 6407 | doc | - | 0 |
+| `AwtGUIThread~init` | method | guarded class | 6411 | doc | n/a | n/a |
+| `AwtGUIThread~msgQueue` | attribute | get guarded class | 6416 | - | - | 0 |
+| `AwtGUIThread~runnable` | attribute | get guarded class | 6417 | - | - | 2 |
+| `AwtGUIThread~JavaGuiUtilityClz` | attribute | get guarded class | 6418 | - | - | 0 |
+| `AwtGUIThread~waitingToRun` | attribute | guarded class | 6419 | - | - | 0 |
+| `AwtGUIThread~isGuiThread` | method | guarded class | 6435 | doc | - | 0 |
+| `AwtGUIThread~invokeOnGuiThread` | method | guarded class | 6444 | doc | - | 0 |
+| `Slot.Argument` | class | subclass directory | 6560 | doc | - | 0 |
+| `bsf.compile` | routine |  | 6578 | doc | - | 1 |
+| `bsf.iconv` | routine |  | 6683 | doc | - | 0 |
+| `bsf.contextClassLoader` | routine |  | 6715 | doc | - | 0 |
+| `ppJavaExceptionChain` | routine |  | 6806 | doc | - | 2 |
+| `id2x` | routine |  | 6865 | doc | - | 0 |
+| `bsf.initRAJinstance` | routine |  | 6883 | doc | - | 0 |
+| `BSF.ClipBoard` | class |  | 6934 | doc | - | 0 |
+| `BSF.ClipBoard~loadPeerClass` | method | package class | 6940 | doc | - | 0 |
+| `BSF.ClipBoard~defaultCodePage` | attribute | class | 6954 | comment | - | 0 |
+| `BSF.ClipBoard~clipboard` | method | class | 6960 | doc | - | 0 |
+| `BSF.ClipBoard~isEmpty` | method | class | 6968 | doc | - | 1 |
+| `BSF.ClipBoard~dataFlavors` | attribute | get class | 6981 | doc | - | 0 |
+| `BSF.ClipBoard~getDataFlavors` | method | class | 6989 | doc | - | 0 |
+| `BSF.ClipBoard~clear` | method | class | 7000 | doc | - | 2 |
+| `BSF.ClipBoard~image` | attribute | set class | 7014 | doc | - | 6 |
+| `BSF.ClipBoard~setImage` | method | class | 7026 | doc | - | 0 |
+| `BSF.ClipBoard~setImageWithoutAlpha` | method | class | 7044 | doc | - | 0 |
+| `BSF.ClipBoard~image` | attribute | get class | 7057 | doc | - | 6 |
+| `BSF.ClipBoard~getImage` | method | class | 7064 | doc | - | 0 |
+| `BSF.ClipBoard~string` | attribute | set class | 7081 | doc | n/a | n/a |
+| `BSF.ClipBoard~setString` | method | class | 7096 | doc | - | 0 |
+| `BSF.ClipBoard~string` | attribute | get class | 7116 | doc | n/a | n/a |
+| `BSF.ClipBoard~getString` | method | class | 7128 | doc | - | 2 |
 
 Environment entries set by this package:
 
 | Entry | Line | How |
 |---|---:|---|
-| `bsf.rii_id` | 997 | `.local~bsf.rii_id=` |
-| `bsf` | 1016 | `.environment~bsf=` |
-| `slot.argument` | 1017 | `.environment~slot.argument=` |
-| `bsf_error_message` | 1954 | `.local~bsf_error_message=` |
-| `className, new_class` | 2192 | `.environment~setEntry` |
-| `name4env,jClz` | 2805 | `.environment~setEntry` |
-| `dev.null` | 6760 | `.environment~dev.null=` |
+| `bsf.rii_id` | 1010 | `.local~bsf.rii_id=` |
+| `bsf` | 1029 | `.environment~bsf=` |
+| `slot.argument` | 1030 | `.environment~slot.argument=` |
+| `bsf_error_message` | 1967 | `.local~bsf_error_message=` |
+| `className, new_class` | 2271 | `.environment~setEntry` |
+| `name4env,jClz` | 2930 | `.environment~setEntry` |
+| `dev.null` | 6898 | `.environment~dev.null=` |
 
 ### BSF_OnTheFly.cls
 
@@ -602,87 +611,87 @@ Registered in the package table `bsf_external_functions[]`; `::requires "BSF4ooR
 
 | Routine | Table | Defined | Only if | Wrapped by | Refcard | Tests |
 |---|---:|---:|---|---|---|---:|
-| `BSF` | 9037 | 7273 |  | `xBSF` BSF.CLS:1056 | yes | 84 |
-| `BsfAttachToTID` | 9038 | 6542 |  |  | - | 3 |
-| `BsfCreateRexxProxy` | 9039 | 6617 |  | `xBsfCreateRexxProxy` BSF.CLS:1057 | yes | 18 |
-| `BsfRexxProxy` | 9040 | 6877 |  | `xBsfRexxProxy` BSF.CLS:1058 | yes | 8 |
-| `BsfDetach` | 9041 | 6550 |  |  | - | 3 |
-| `BsfDoUnregisterRexxObject` | 9043 | 6382 |  |  | - | 0 |
-| `BsfDropFuncs` | 9045 | 6308 |  |  | yes | 0 |
-| `BsfGetRIID` | 9046 | 6560 |  |  | - | 0 |
-| `BsfGetRTC` | 9047 | 6582 |  |  | - | 0 |
-| `BsfGetTID` | 9048 | 6521 |  |  | yes | 6 |
-| `BsfInvokedBy` | 9049 | 4961 |  |  | yes | 1 |
-| `BsfJavaException` | 9050 | 7637 |  |  | yes | 0 |
-| `BsfLoadFuncs` | 9051 | 6285 |  |  | yes | 2 |
-| `BsfLoadJava` | 9052 | 5519 |  | `xBsfLoadJava` BSF.CLS:1060 | yes | 2 |
-| `BsfQueryAllFunctions` | 9053 | 6345 |  |  | yes | 1 |
-| `BsfQueryRegisteredFunctions` | 9054 | 6437 |  |  | yes | 1 |
-| `BsfShowErrorMessage` | 9055 | 6486 |  |  | yes | 11 |
-| `BsfUnloadJava` | 9056 | 6176 |  |  | yes | 0 |
-| `BsfVersion` | 9057 | 6327 |  |  | yes | 1 |
-| `BsfRawBytes` | 9058 | 7025 |  |  | yes | 5 |
-| `BsfContextVariables` | 9060 | 7930 |  |  | yes | 2 |
-| `BsfGetRegistryObjects` | 9063 | 7894 | `#if defined (CONFIG_MAKE_OREXX_REGISTRY_ACCESSIBLE)` |  | - | 0 |
-| `BsfApplyHotFixCrash` | 9067 | 6411 | `#ifdef HOT_FIX_CRASH` |  | - | 0 |
-| `BsfUninit4JavaBean` | 9070 | 8132 |  | `xBsfUninit4JavaBean` BSF.CLS:1059 | - | 0 |
-| `BsfTestPing` | 9071 | 8195 |  |  | - | 0 |
-| `BsfCommandHandler` | 9073 | 8254 |  |  | - | 5 |
+| `BSF` | 9141 | 7351 |  | `xBSF` BSF.CLS:1069 | yes | 84 |
+| `BsfAttachToTID` | 9142 | 6616 |  |  | - | 3 |
+| `BsfCreateRexxProxy` | 9143 | 6691 |  | `xBsfCreateRexxProxy` BSF.CLS:1070 | yes | 18 |
+| `BsfRexxProxy` | 9144 | 6951 |  | `xBsfRexxProxy` BSF.CLS:1071 | yes | 8 |
+| `BsfDetach` | 9145 | 6624 |  |  | - | 3 |
+| `BsfDoUnregisterRexxObject` | 9147 | 6456 |  |  | - | 0 |
+| `BsfDropFuncs` | 9149 | 6382 |  |  | yes | 0 |
+| `BsfGetRIID` | 9150 | 6634 |  |  | - | 0 |
+| `BsfGetRTC` | 9151 | 6656 |  |  | - | 0 |
+| `BsfGetTID` | 9152 | 6595 |  |  | yes | 6 |
+| `BsfInvokedBy` | 9153 | 5035 |  |  | yes | 1 |
+| `BsfJavaException` | 9154 | 7733 |  |  | yes | 0 |
+| `BsfLoadFuncs` | 9155 | 6359 |  |  | yes | 2 |
+| `BsfLoadJava` | 9156 | 5593 |  | `xBsfLoadJava` BSF.CLS:1073 | yes | 2 |
+| `BsfQueryAllFunctions` | 9157 | 6419 |  |  | yes | 1 |
+| `BsfQueryRegisteredFunctions` | 9158 | 6511 |  |  | yes | 1 |
+| `BsfShowErrorMessage` | 9159 | 6560 |  |  | yes | 11 |
+| `BsfUnloadJava` | 9160 | 6250 |  |  | yes | 0 |
+| `BsfVersion` | 9161 | 6401 |  |  | yes | 1 |
+| `BsfRawBytes` | 9162 | 7099 |  |  | yes | 5 |
+| `BsfContextVariables` | 9164 | 8026 |  |  | yes | 2 |
+| `BsfGetRegistryObjects` | 9167 | 7990 | `#if defined (CONFIG_MAKE_OREXX_REGISTRY_ACCESSIBLE)` |  | - | 0 |
+| `BsfApplyHotFixCrash` | 9171 | 6485 | `#ifdef HOT_FIX_CRASH` |  | - | 0 |
+| `BsfUninit4JavaBean` | 9174 | 8232 |  | `xBsfUninit4JavaBean` BSF.CLS:1072 | - | 0 |
+| `BsfTestPing` | 9175 | 8299 |  |  | - | 0 |
+| `BsfCommandHandler` | 9177 | 8358 |  |  | - | 5 |
 
 ### 3.2 JNI functions (called by the Java side)
 
 | Java class | Native method | `.cc` line | Java declaration |
 |---|---|---:|---|
-| RexxAndJava | `jniSetupNativeJVMPointer` | 8506 | RexxAndJava.java:1090 |
-| RexxAndJava | `jniRexxWaitForTermination` | 8562 | RexxAndJava.java:1127 |
-| RexxAndJava | `jniRexxDidRexxTerminate` | 8611 | RexxAndJava.java:1135 |
-| RexxAndJava | `jniRexxGetTID` | 8639 | RexxAndJava.java:1144 |
-| RexxAndJava | `jniRexxSetHalt` | 8671 | RexxAndJava.java:1179 |
-| RexxAndJava | `jniInitialize4Rexx` | 8726 | RexxAndJava.java:1391 |
-| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9122 | RexxAndJava.java:1190 |
-| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9604 | RexxAndJava.java:1204 |
-| RexxAndJava | `jniRexxRunProgram` | 9646 | RexxAndJava.java:1229 |
-| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10104 | RexxAndJava.java:1260 |
-| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10801 | RexxAndJava.java:1300 |
-| RexxCleanupRef | `jniRexxHaltInterpreterInstance` | 10813 | **not declared** |
-| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 11001 | RexxAndJava.java:1313 |
-| RexxCleanupRef | `jniRexxTerminateInterpreterInstance` | 11013 | RexxCleanupRef.java:421 |
-| RexxAndJava | `jniUnregisterRexxObject` | 11130 | RexxAndJava.java:1287 |
-| RexxCleanupRef | `jniUnregisterRexxObject` | 11143 | RexxCleanupRef.java:432 |
-| RexxAndJava | `jniRaiseCondition` | 12862 | RexxAndJava.java:1322 |
-| RexxAndJava | `jniRaiseException` | 12915 | RexxAndJava.java:1323 |
-| RexxAndJava | `jniRaiseException0` | 12948 | RexxAndJava.java:1324 |
-| RexxAndJava | `jniRaiseException1` | 12972 | RexxAndJava.java:1325 |
-| RexxAndJava | `jniRaiseException2` | 13000 | RexxAndJava.java:1326 |
-| RexxAndJava | `jniGetContextVariable` | 13032 | RexxAndJava.java:1327 |
-| RexxAndJava | `jniSetContextVariable` | 13079 | RexxAndJava.java:1328 |
-| RexxAndJava | `jniCheckCondition` | 13122 | RexxAndJava.java:1331 |
-| RexxAndJava | `jniClearCondition` | 13148 | RexxAndJava.java:1332 |
-| RexxAndJava | `jniGetConditionInfo` | 13173 | RexxAndJava.java:1333 |
-| RexxAndJava | `jniCreateCollectionObject` | 13208 | RexxAndJava.java:1386 |
-| RexxAndJava | `jniSetThreadTrace` | 13273 | RexxAndJava.java:1335 |
-| RexxAndJava | `jniHaltThread` | 13296 | RexxAndJava.java:1336 |
-| RexxAndJava | `jniDropContextVariable` | 13321 | RexxAndJava.java:1339 |
-| RexxAndJava | `jniSetContextVariableToNil` | 13352 | RexxAndJava.java:1342 |
-| RexxAndJava | `jniGetCallerContext` | 13383 | RexxAndJava.java:1345 |
-| RexxAndJava | `jniGetAllContextVariables` | 13413 | RexxAndJava.java:1346 |
-| RexxAndJava | `jniGetLocalEnvironment` | 13442 | RexxAndJava.java:1349 |
-| RexxAndJava | `jniGetGlobalEnvironment` | 13471 | RexxAndJava.java:1350 |
-| RexxAndJava | `jniNil` | 13500 | RexxAndJava.java:1352 |
-| RexxAndJava | `jniInterpreterVersion` | 13527 | RexxAndJava.java:1353 |
-| RexxAndJava | `jniLanguageLevel` | 13552 | RexxAndJava.java:1354 |
-| RexxAndJava | `jniProcEnvironment` | 13583 | RexxAndJava.java:1357 |
-| RexxAndJava | `jniGetLocalEnvironment0` | 13663 | RexxAndJava.java:1362 |
-| RexxAndJava | `jniGetGlobalEnvironment0` | 13789 | RexxAndJava.java:1363 |
-| RexxAndJava | `jniNil0` | 13915 | RexxAndJava.java:1364 |
-| RexxAndJava | `jniInterpreterVersion0` | 14040 | RexxAndJava.java:1365 |
-| RexxAndJava | `jniLanguageLevel0` | 14163 | RexxAndJava.java:1366 |
-| RexxAndJava | `jniTestPing` | 14285 | RexxAndJava.java:1369 |
-| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14305 | RexxAndJava.java:1411 |
-| RexxAndJava | `jniRCH_Read` | 14397 | RexxAndJava.java:1377 |
-| RexxAndJava | `jniRCH_ReadAsByteArray` | 14462 | RexxAndJava.java:1378 |
-| RexxAndJava | `jniRCH_Write` | 14512 | RexxAndJava.java:1381,1382 |
-| RexxAndJava | `jniRCH_Write` | 14597 | RexxAndJava.java:1381,1382 |
+| RexxAndJava | `jniSetupNativeJVMPointer` | 8610 | RexxAndJava.java:1090 |
+| RexxAndJava | `jniRexxWaitForTermination` | 8666 | RexxAndJava.java:1127 |
+| RexxAndJava | `jniRexxDidRexxTerminate` | 8715 | RexxAndJava.java:1135 |
+| RexxAndJava | `jniRexxGetTID` | 8743 | RexxAndJava.java:1144 |
+| RexxAndJava | `jniRexxSetHalt` | 8775 | RexxAndJava.java:1179 |
+| RexxAndJava | `jniInitialize4Rexx` | 8830 | RexxAndJava.java:1391 |
+| RexxAndJava | `jniRexxCreateInterpreterInstance` | 9226 | RexxAndJava.java:1190 |
+| RexxAndJava | `jniGetRexxInterpreterInstanceRoot` | 9708 | RexxAndJava.java:1204 |
+| RexxAndJava | `jniRexxRunProgram` | 9750 | RexxAndJava.java:1229 |
+| RexxAndJava | `jniRexxSendMessageToRexxObject` | 10208 | RexxAndJava.java:1260 |
+| RexxAndJava | `jniRexxHaltInterpreterInstance` | 10912 | RexxAndJava.java:1300 |
+| RexxCleanupRef | `jniRexxHaltInterpreterInstance` | 10924 | **not declared** |
+| RexxAndJava | `jniRexxTerminateInterpreterInstance` | 11112 | RexxAndJava.java:1313 |
+| RexxCleanupRef | `jniRexxTerminateInterpreterInstance` | 11124 | RexxCleanupRef.java:421 |
+| RexxAndJava | `jniUnregisterRexxObject` | 11241 | RexxAndJava.java:1287 |
+| RexxCleanupRef | `jniUnregisterRexxObject` | 11254 | RexxCleanupRef.java:432 |
+| RexxAndJava | `jniRaiseCondition` | 12973 | RexxAndJava.java:1322 |
+| RexxAndJava | `jniRaiseException` | 13026 | RexxAndJava.java:1323 |
+| RexxAndJava | `jniRaiseException0` | 13059 | RexxAndJava.java:1324 |
+| RexxAndJava | `jniRaiseException1` | 13083 | RexxAndJava.java:1325 |
+| RexxAndJava | `jniRaiseException2` | 13111 | RexxAndJava.java:1326 |
+| RexxAndJava | `jniGetContextVariable` | 13143 | RexxAndJava.java:1327 |
+| RexxAndJava | `jniSetContextVariable` | 13190 | RexxAndJava.java:1328 |
+| RexxAndJava | `jniCheckCondition` | 13233 | RexxAndJava.java:1331 |
+| RexxAndJava | `jniClearCondition` | 13259 | RexxAndJava.java:1332 |
+| RexxAndJava | `jniGetConditionInfo` | 13284 | RexxAndJava.java:1333 |
+| RexxAndJava | `jniCreateCollectionObject` | 13319 | RexxAndJava.java:1386 |
+| RexxAndJava | `jniSetThreadTrace` | 13384 | RexxAndJava.java:1335 |
+| RexxAndJava | `jniHaltThread` | 13407 | RexxAndJava.java:1336 |
+| RexxAndJava | `jniDropContextVariable` | 13432 | RexxAndJava.java:1339 |
+| RexxAndJava | `jniSetContextVariableToNil` | 13463 | RexxAndJava.java:1342 |
+| RexxAndJava | `jniGetCallerContext` | 13494 | RexxAndJava.java:1345 |
+| RexxAndJava | `jniGetAllContextVariables` | 13524 | RexxAndJava.java:1346 |
+| RexxAndJava | `jniGetLocalEnvironment` | 13553 | RexxAndJava.java:1349 |
+| RexxAndJava | `jniGetGlobalEnvironment` | 13582 | RexxAndJava.java:1350 |
+| RexxAndJava | `jniNil` | 13611 | RexxAndJava.java:1352 |
+| RexxAndJava | `jniInterpreterVersion` | 13638 | RexxAndJava.java:1353 |
+| RexxAndJava | `jniLanguageLevel` | 13663 | RexxAndJava.java:1354 |
+| RexxAndJava | `jniProcEnvironment` | 13694 | RexxAndJava.java:1357 |
+| RexxAndJava | `jniGetLocalEnvironment0` | 13774 | RexxAndJava.java:1362 |
+| RexxAndJava | `jniGetGlobalEnvironment0` | 13900 | RexxAndJava.java:1363 |
+| RexxAndJava | `jniNil0` | 14026 | RexxAndJava.java:1364 |
+| RexxAndJava | `jniInterpreterVersion0` | 14151 | RexxAndJava.java:1365 |
+| RexxAndJava | `jniLanguageLevel0` | 14274 | RexxAndJava.java:1366 |
+| RexxAndJava | `jniTestPing` | 14396 | RexxAndJava.java:1369 |
+| RexxAndJava | `jniExecuteSimpleProcedureOnOwnRII` | 14416 | RexxAndJava.java:1411 |
+| RexxAndJava | `jniRCH_Read` | 14508 | RexxAndJava.java:1377 |
+| RexxAndJava | `jniRCH_ReadAsByteArray` | 14573 | RexxAndJava.java:1378 |
+| RexxAndJava | `jniRCH_Write` | 14623 | RexxAndJava.java:1381,1382 |
+| RexxAndJava | `jniRCH_Write` | 14708 | RexxAndJava.java:1381,1382 |
 
 ## 4. Java
 
